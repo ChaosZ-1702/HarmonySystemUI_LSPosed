@@ -1,0 +1,154 @@
+{
+  "avd": "HarmonyPreview13",
+  "sdk": 33,
+  "display": "1080x2340",
+  "density": 440,
+  "language": "en",
+  "sha256": {
+    "HarmonySystemUI-debug.apk": "1592465dbce5a77bb3c9ab9c39a80bbe9bf0b4307a41a5a289a49f934562529b",
+    "HarmonySystemUI-samples.apk": "00687dda709f486c73e2da19a42189b7af0682234ee4b4f062f528bebc79eb08"
+  },
+  "steps": [
+    {
+      "package": "standard",
+      "action": "launch",
+      "observed": [
+        "Preview only",
+        "Preview"
+      ],
+      "disabled": "Enable module"
+    },
+    {
+      "package": "standard",
+      "action": "tap-preview",
+      "observed": [
+        "Dual SIM and Wi-Fi",
+        "Controls",
+        "Notifications"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "pull-down-right",
+      "observed": [
+        "Control Center",
+        "Edit order",
+        "Brightness",
+        "Volume"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "edit",
+      "observed": [
+        "Preview order",
+        "1  Flashlight",
+        "2  Sound",
+        "Save"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "swap-1-and-2",
+      "observed": [
+        "2  Flashlight",
+        "1  Sound",
+        "Undo"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "undo",
+      "observed": [
+        "1  Flashlight",
+        "2  Sound"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "back",
+      "observed": [
+        "Control Center"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "collapse",
+      "observed": [
+        "Dual SIM and Wi-Fi",
+        "Back to settings"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "pull-down-left",
+      "observed": [
+        "Notifications",
+        "Reply",
+        "Expand group",
+        "Show more"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "reply",
+      "observed": [
+        "Sample reply, never sent",
+        "Simulate send",
+        "Simulate new message"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "standard",
+      "action": "type-synthetic-reply-and-dismiss-ime",
+      "observed": [
+        "APK33"
+      ]
+    },
+    {
+      "package": "samples",
+      "action": "launch-samples",
+      "observed": [
+        "Allow notifications",
+        "Active  0"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "samples",
+      "action": "post-group-of-25-and-summary",
+      "observed": [
+        "Active  26 (incl. 1 summary)"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "samples",
+      "action": "clear-own-notifications",
+      "observed": [
+        "Active  0"
+      ],
+      "disabled": null
+    },
+    {
+      "package": "samples",
+      "action": "restore-default-permission",
+      "observed": [
+        "Allow notifications",
+        "Active  0"
+      ],
+      "disabled": null
+    }
+  ],
+  "installedApksVerified": true,
+  "passed": true
+}

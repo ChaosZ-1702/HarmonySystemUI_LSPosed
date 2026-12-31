@@ -1,11 +1,14 @@
 """Restore a verified firmware reference tree, without ADB or third-party packages."""
 import argparse
+from contextlib import contextmanager
 import csv
 import hashlib
+import os
 import shutil
 import tarfile
 import tempfile
 import urllib.request
+import uuid
 import zipfile
 from pathlib import Path
 
@@ -32,6 +35,24 @@ def check(path, row, crc=False):
                 raise ValueError(f"Bad CRC: {path}!/{bad}")
 
 
+@contextmanager
+def staging_directory(parent):
+    # Windows Python 3.12+ gives TemporaryDirectory an owner-only ACL. That ACL
+    # follows the directory on rename and can make the restored tree unreadable
+    # in a restricted editor. Inherit the workspace's own permissions on Windows.
+    if os.name != "nt":
+        with tempfile.TemporaryDirectory(dir=parent) as tmp:
+            yield Path(tmp)
+        return
+    stage = parent / (".restore-" + uuid.uuid4().hex)
+    stage.mkdir()
+    try:
+        yield stage
+    finally:
+        if not stage.is_symlink() and stage.resolve().parent == parent.resolve():
+            shutil.rmtree(stage)
+
+
 def restore(side, rows, args, sums):
     folder = ROOT / "firmware" / side
     if folder.is_symlink() or folder.parent.is_symlink():
@@ -43,8 +64,7 @@ def restore(side, rows, args, sums):
         return
     folder.parent.mkdir(exist_ok=True)
     name = f"{side}-20261231.tar.gz"
-    with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
-        staging = Path(tmp)
+    with staging_directory(folder.parent) as staging:
         if args.archives:
             archive = args.archives / name
         else:

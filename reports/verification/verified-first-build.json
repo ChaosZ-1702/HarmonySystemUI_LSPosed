@@ -1,0 +1,34 @@
+{
+  "profile": "build",
+  "inputs": {
+    "sha256": "04f9a23654db1389f93d65e40b0e0e8ee32384f094fb7c5c40d75d70be24aa08",
+    "files": 334
+  },
+  "completed": [
+    {
+      "check": "check_behavior --catalog-only",
+      "elapsedMs": 156
+    },
+    {
+      "check": "test",
+      "elapsedMs": 5907
+    },
+    {
+      "check": "build",
+      "elapsedMs": 12734
+    },
+    {
+      "check": "build --samples",
+      "elapsedMs": 3547
+    },
+    {
+      "check": "audit_apk --kind standard",
+      "elapsedMs": 390
+    },
+    {
+      "check": "audit_apk --kind samples",
+      "elapsedMs": 407
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,95 @@
+{
+  "standard": {
+    "file": "HarmonySystemUI-debug.apk",
+    "sha256": "1592465dbce5a77bb3c9ab9c39a80bbe9bf0b4307a41a5a289a49f934562529b",
+    "bytes": 316322,
+    "signerSha256": "79125845c264af053c02037931a7139f22a977df2aba57c9d0d892fb21372db2",
+    "aligned": true,
+    "package": "io.github.chaosz.harmonysystemui",
+    "version": "0.1.0",
+    "minSdk": 33,
+    "targetSdk": 37,
+    "permissions": [],
+    "queries": [
+      "com.android.systemui"
+    ],
+    "exported": [
+      "io.github.chaosz.harmonysystemui.SettingsActivity",
+      "io.github.libxposed.service.XposedProvider"
+    ],
+    "debuggable": false,
+    "backup": false,
+    "dex": {
+      "classes.dex": "6c2cce0900996bc90b9e69fafcafaa5f535f9003230865d871dba40d352c666a"
+    },
+    "classes": 646,
+    "toolGenerated": 1,
+    "assets": {},
+    "scope": [
+      "com.android.systemui"
+    ],
+    "moduleApi": [101,102]
+  },
+  "local": {
+    "file": "HarmonySystemUI-local.apk",
+    "sha256": "aadc708c21984275d55318f7fea7143856ca515d76bf60599bd2ba1fd7529255",
+    "bytes": 1061921,
+    "signerSha256": "79125845c264af053c02037931a7139f22a977df2aba57c9d0d892fb21372db2",
+    "aligned": true,
+    "package": "io.github.chaosz.harmonysystemui",
+    "version": "0.1.0",
+    "minSdk": 33,
+    "targetSdk": 37,
+    "permissions": [],
+    "queries": [
+      "com.android.systemui"
+    ],
+    "exported": [
+      "io.github.chaosz.harmonysystemui.SettingsActivity",
+      "io.github.libxposed.service.XposedProvider"
+    ],
+    "debuggable": false,
+    "backup": false,
+    "dex": {
+      "classes.dex": "6c2cce0900996bc90b9e69fafcafaa5f535f9003230865d871dba40d352c666a"
+    },
+    "classes": 646,
+    "toolGenerated": 1,
+    "assets": {
+      "assets/status.bin": "cf163181b3aceefe73116c14c1531094ce43f1471b771d296daa717d4cf9f3b3",
+      "assets/toggles.bin": "d8fc533ff9b88a6fc7b5e01abb44527f1bd6453ae7d27bb18ffcf473b98559fb"
+    },
+    "scope": [
+      "com.android.systemui"
+    ],
+    "moduleApi": [101,102]
+  },
+  "samples": {
+    "file": "HarmonySystemUI-samples.apk",
+    "sha256": "00687dda709f486c73e2da19a42189b7af0682234ee4b4f062f528bebc79eb08",
+    "bytes": 33461,
+    "signerSha256": "79125845c264af053c02037931a7139f22a977df2aba57c9d0d892fb21372db2",
+    "aligned": true,
+    "package": "io.github.chaosz.harmonysystemui.samples",
+    "version": "0.1.0",
+    "minSdk": 33,
+    "targetSdk": 37,
+    "permissions": [
+      "android.permission.POST_NOTIFICATIONS"
+    ],
+    "queries": [],
+    "exported": [
+      "io.github.chaosz.harmonysystemui.samples.SamplesActivity"
+    ],
+    "debuggable": false,
+    "backup": false,
+    "dex": {
+      "classes.dex": "8e8972ba03c1a6938b85cd1f606edb2304d36cac9314ed0a57c15a31f9a5035e"
+    },
+    "classes": 35,
+    "toolGenerated": 0,
+    "assets": {},
+    "scope": [],
+    "moduleApi": null
+  }
+}

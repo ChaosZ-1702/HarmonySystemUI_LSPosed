@@ -1,0 +1,15 @@
+{
+  "avd": "HarmonyLab",
+  "sdk": "37",
+  "mode": "samples",
+  "sha256": {
+    "HarmonySystemUI-samples.apk": "00687dda709f486c73e2da19a42189b7af0682234ee4b4f062f528bebc79eb08",
+    "HarmonySystemUI-samples-instrumentation.apk": "90bc2d73826f7259e3c60839f6ed41fcc8c33f01b7588a76b6514aaeb489826a"
+  },
+  "installedPairVerified": true,
+  "result": {
+    "permission_restored": true,
+    "denied": "INSTRUMENTATION_RESULT: stream=SAMPLES_PASS denied checks=8 remaining=0\nINSTRUMENTATION_CODE: -1",
+    "allowed": "INSTRUMENTATION_RESULT: stream=SAMPLES_PASS allowed checks=177 remaining=0\nINSTRUMENTATION_CODE: -1"
+  }
+}
