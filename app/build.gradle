@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'io.github.chaosz.harmonysystemui'
+    compileSdk 37
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'io.github.chaosz.harmonysystemui'
+        minSdk 33
+        targetSdk 37
+        testInstrumentationRunner 'io.github.chaosz.harmonysystemui.host.LabRunner'
+        versionCode 1
+        versionName '0.1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    if (project.hasProperty('localSymbols')) {
+        def glyphs = rootProject.file('work/generated/assets')
+        if (!['status.bin', 'toggles.bin'].every { new File(glyphs, it).isFile() }) {
+            throw new GradleException('Generate the local symbols with tools/symbols.py and tools/toggle_symbols.py first.')
+        }
+        def destination = layout.buildDirectory.dir('generated/localSymbols').get().asFile
+        def selected = tasks.register('stageLocalSymbols', Sync) {
+            from glyphs
+            include 'status.bin', 'toggles.bin'
+            into destination
+        }
+        sourceSets.main.assets.srcDir(destination)
+        tasks.named('preBuild') { dependsOn selected }
+    }
+}
+
+dependencies {
+    compileOnly 'io.github.libxposed:api:102.0.0'
+    implementation 'io.github.libxposed:service:102.0.0'
+    // The disposable guest runs with a test-only interface implementation.
+    androidTestImplementation 'io.github.libxposed:api:102.0.0'
+    androidTestCompileOnly 'io.github.libxposed:interface:102.0.0'
+}

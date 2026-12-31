@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_description">为指定版本的 MagicOS 11 移植鸿蒙状态栏、下拉手势、控制中心和通知中心。</string>
+</resources>
