@@ -93,7 +93,8 @@ final class RichNoticeLab {
         parent.addView(button,dp(activity,48),dp(activity,44));
     }
     private void applied(String scene) {
-        lab.check(primary.getTextSize()==target && primary.getPaddingStart()==dp(activity,12)
+        if (highContrast(activity)) restored(scene+" preserves high contrast");
+        else lab.check(primary.getTextSize()==target && primary.getPaddingStart()==dp(activity,12)
                 && primary.getPaddingEnd()==dp(activity,12) && primary.getTypeface().getWeight()==500,
                 scene+" "+primary.getTextSize()+"/"+primary.getPaddingStart()+"/"+primary.getTypeface().getWeight());
         lab.check(primary.getLayout()!=null && primary.getLayout().getLineCount()==1
@@ -120,7 +121,7 @@ final class RichNoticeLab {
         lab.ui(()->{
             applied("message header");
             for(int i=0;i<100;i++) binding.update();
-            lab.check(!root.isLayoutRequested() && wrapper.mText.getTextSize()==target,"stable messaging body");
+            lab.check(!root.isLayoutRequested() && wrapper.mText.getTextSize()==(highContrast(activity)?before:target),"stable messaging body");
             Object editor=new Object();
             content.mExpandedRemoteInput=editor;
             binding.update();
@@ -166,7 +167,7 @@ final class RichNoticeLab {
             track(w.mTitle=label(root,TITLE));
             var actions=linear(activity,false);
             w.mActions=actions;
-            actions.setId(0x01020462);
+            actions.setId(MEDIA_ACTIONS);
             root.addView(actions,MATCH,WRAP);
             action(actions);
         });
@@ -255,7 +256,7 @@ final class RichNoticeLab {
         lab.ui(()->{
             applied("promoted ongoing");
             lab.check(!NoticeRow.eligible(row,NoticeRow.current(row))
-                    && progress.getPaddingStart()==dp(activity,12) && progress.getProgress()==37,"track and flags");
+                    && progress.getPaddingStart()==(highContrast(activity)?0:dp(activity,12)) && progress.getProgress()==37,"track and flags");
             progress.setProgress(68);
             binding.update();
             lab.check(progress.getProgress()==68 && progress.getMax()==100,"native progress updates");
@@ -271,7 +272,7 @@ final class RichNoticeLab {
         });
         settle();
         lab.ui(()->{
-            lab.check(photo.getClipToOutline(),"large picture");
+            lab.check(photo.getClipToOutline()!=highContrast(activity),"large picture or high contrast fallback");
             wrapper.mImageView=null;
             binding.update();
             lab.check(!photo.getClipToOutline(),"large picture unbound");
@@ -320,7 +321,9 @@ final class RichNoticeLab {
         });
         settle();
         lab.ui(()->{
-            lab.check(primary.getTextSize()==before && primary.getFontFeatureSettings().contains("tnum")
+            String features=primary.getFontFeatureSettings();
+            boolean expected=highContrast(activity) ? features==null : features!=null && features.contains("tnum");
+            lab.check(primary.getTextSize()==before && expected
                     && row.mChildrenContainer.hnGroupExpandAndTime.performClick() && hits==1,"collapsed time and expand");
             row.mChildrenContainer.mUserLocked=true;
             binding.update();

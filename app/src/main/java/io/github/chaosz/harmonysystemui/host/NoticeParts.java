@@ -20,6 +20,8 @@ import static io.github.chaosz.harmonysystemui.host.NoticeRow.is;
  * token or action. Each slot can be relinquished independently if a later update no longer fits.
  */
 final class NoticeParts implements AutoCloseable {
+    // IDs from the signed framework-res table, checked by tools/check_companions.py.
+    static final int MEDIA_ACTIONS=0x01020462, CHRONOMETER=0x010202cf;
     static final int COLUMN=0x010202e5, EXPAND=0x010204c6;
     static final int HEADER=0x010204c7, APP=0x01020266, TIME=0x0102063d, PERSON=0x01020311;
     static final int CAPTION=0x010203b8, EXTRA=0x010203ba, PICTURE=0x01020294, TIMER=0x010202d0;
@@ -105,8 +107,8 @@ final class NoticeParts implements AutoCloseable {
             }
             case PLAYER -> {
                 // The button strip, transport command dispatch, queue and seek thumb stay with MediaStyle.
-                if (Names.get(wrapper,"mActions") instanceof View actions && actions.getId()==0x01020462) {
-                    Slot s=allow(wrapper,"mActions",actions,0x01020462);
+                if (Names.get(wrapper,"mActions") instanceof View actions && actions.getId()==MEDIA_ACTIONS) {
+                    Slot s=allow(wrapper,"mActions",actions,MEDIA_ACTIONS);
                     if (s!=null && actions.getHeight()>0)
                         Material.add(s.edits,actions,NoticeMetrics.RADIUS,false,0,0x24ffffff);
                 }
@@ -116,7 +118,7 @@ final class NoticeParts implements AutoCloseable {
         if (face==Face.DOWNLOAD || live || ongoing) {
             progress(wrapper,"mProgressBar",Names.get(wrapper,"mProgressBar"),live);
         }
-        if (ongoing && !heads && face!=Face.CALL) direct(0x010202cf,Role.TIME);
+        if (ongoing && !heads && face!=Face.CALL) direct(CHRONOMETER,Role.TIME);
     }
 
     // Only called for a verified framework template in the vendor's own Google card container.
@@ -126,7 +128,7 @@ final class NoticeParts implements AutoCloseable {
         direct(BODY,Role.BODY);
         direct(APP,Role.APP);
         direct(TIME,Role.TIME);
-        direct(call ? TIMER : 0x010202cf,Role.TIME);
+        direct(call ? TIMER : CHRONOMETER,Role.TIME);
         progress(null,null,root.findViewById(android.R.id.progress),true);
     }
 

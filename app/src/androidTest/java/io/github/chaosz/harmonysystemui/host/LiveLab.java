@@ -79,12 +79,17 @@ final class LiveLab {
         lab.ui(this::update);
     }
     private void scale(TextView t,String scene) {
+        if (highContrast(activity)) {
+            lab.check(t.getScaleX()==1 && t.getScaleY()==1,scene+" preserves high contrast");
+            return;
+        }
         float px=14*t.getResources().getDisplayMetrics().density;
         lab.check(Math.abs(t.getScaleX()*t.getTextSize()-px)<.1f && t.getScaleX()==t.getScaleY(),
                 scene+" actual "+t.getScaleX()+"@"+t.getTextSize()+" target "+px);
     }
     private void applied() {
-        lab.check(card.maxRadius==dp(activity,Notices.RADIUS) && title.getPaddingStart()==dp(activity,12)
+        if (highContrast(activity)) restored("high contrast keeps original live card and captions");
+        else lab.check(card.maxRadius==dp(activity,Notices.RADIUS) && title.getPaddingStart()==dp(activity,12)
                 && title.getTextSize()>old && card.mRemoteView.getParent()==card.mGoogleCardLayout,
                 "promoted card, original tree "+card.maxRadius+"/"+title.getTextSize()+"/"+title.getPaddingStart());
         scale(end,"status capsule");
