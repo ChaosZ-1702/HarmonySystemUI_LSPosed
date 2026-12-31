@@ -3,9 +3,9 @@
   "sdk": "37",
   "mode": "standard",
   "sha256": {
-    "HarmonySystemUI-local.apk": "760f7e9d40128eb1f1a12ae312b18e4ae4e74fe54ae9d7bd9840ae76ab827962",
-    "HarmonySystemUI-instrumentation.apk": "ef1ec3e56bc0812d424bac94de4f956a653ef235218cdb051704f70a3ab0499a"
+    "HarmonySystemUI-local.apk": "aadc708c21984275d55318f7fea7143856ca515d76bf60599bd2ba1fd7529255",
+    "HarmonySystemUI-instrumentation.apk": "c6f1cb6694c7a431a9cd2630aceaed0aa61c872b6dd0551dea8c32aee1cd304a"
   },
   "installedPairVerified": true,
-  "result": "INSTRUMENTATION_RESULT: stream=HARMONY_PASS checks=4710 roll=adapted\nINSTRUMENTATION_CODE: -1"
+  "result": "INSTRUMENTATION_RESULT: stream=HARMONY_PASS checks=6905 roll=adapted\nINSTRUMENTATION_CODE: -1"
 }

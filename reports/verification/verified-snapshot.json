@@ -1,89 +1,89 @@
 {
   "profile": "snapshot",
   "inputs": {
-    "sha256": "436edcb8009288c321eb23786b84eb62f81980da2f9d63dca8baf56ddb00cd2c",
-    "files": 294
+    "sha256": "04f9a23654db1389f93d65e40b0e0e8ee32384f094fb7c5c40d75d70be24aa08",
+    "files": 334
   },
   "completed": [
     {
       "check": "check_behavior --catalog-only",
-      "elapsedMs": 94
+      "elapsedMs": 109
     },
     {
       "check": "test",
-      "elapsedMs": 4437
+      "elapsedMs": 5313
     },
     {
       "check": "restore --verify --crc",
-      "elapsedMs": 3422
+      "elapsedMs": 3016
     },
     {
       "check": "host_dex --index",
-      "elapsedMs": 3047
+      "elapsedMs": 6609
     },
     {
       "check": "check_host",
-      "elapsedMs": 297
+      "elapsedMs": 406
     },
     {
       "check": "check_companions",
-      "elapsedMs": 23593
+      "elapsedMs": 41922
     },
     {
       "check": "reference_replay",
-      "elapsedMs": 500
+      "elapsedMs": 641
     },
     {
       "check": "phone_replay",
-      "elapsedMs": 313
+      "elapsedMs": 484
     },
     {
       "check": "status_replay",
-      "elapsedMs": 2781
+      "elapsedMs": 2641
     },
     {
       "check": "clock_replay",
-      "elapsedMs": 1125
+      "elapsedMs": 1109
     },
     {
       "check": "capsule_replay",
-      "elapsedMs": 1703
+      "elapsedMs": 1656
     },
     {
       "check": "banner_replay",
-      "elapsedMs": 1141
+      "elapsedMs": 1235
     },
     {
       "check": "panel_replay",
-      "elapsedMs": 3484
+      "elapsedMs": 3406
     },
     {
       "check": "control_replay",
-      "elapsedMs": 907
+      "elapsedMs": 844
     },
     {
       "check": "tile_replay",
-      "elapsedMs": 2953
+      "elapsedMs": 2593
     },
     {
       "check": "media_replay",
-      "elapsedMs": 1062
+      "elapsedMs": 1000
     },
     {
       "check": "slider_replay",
-      "elapsedMs": 2406
+      "elapsedMs": 2172
     },
     {
       "check": "notice_replay",
-      "elapsedMs": 766
+      "elapsedMs": 657
     },
     {
       "check": "effects_replay",
-      "elapsedMs": 594
+      "elapsedMs": 515
     },
     {
       "check": "check_behavior",
-      "elapsedMs": 656
+      "elapsedMs": 531
     }
   ],
   "passed": true

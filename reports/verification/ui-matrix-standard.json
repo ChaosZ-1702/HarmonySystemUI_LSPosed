@@ -1,6 +1,6 @@
 {
-  "app": "de26734ccd422bf5962b653fafca8ba2f7f6b2b49e0bb6138e2053b928e8c541",
-  "test": "ef1ec3e56bc0812d424bac94de4f956a653ef235218cdb051704f70a3ab0499a",
+  "app": "1592465dbce5a77bb3c9ab9c39a80bbe9bf0b4307a41a5a289a49f934562529b",
+  "test": "c6f1cb6694c7a431a9cd2630aceaed0aa61c872b6dd0551dea8c32aee1cd304a",
   "emulator": "HarmonyLab",
   "cases": {
     "base": {
@@ -37,7 +37,7 @@
         "actions": "171",
         "summaries": "1"
       },
-      "adapterChecks": 3554,
+      "adapterChecks": 5749,
       "roll": "adapted"
     },
     "hole": {
@@ -214,7 +214,7 @@
         "actions": "171",
         "summaries": "1"
       },
-      "adapterChecks": 3200,
+      "adapterChecks": 5395,
       "roll": "native-0.0-1280x2800-contrasttrue-accessfalse-lockfalse"
     },
     "rtlTall": {

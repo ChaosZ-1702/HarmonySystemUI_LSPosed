@@ -1,8 +1,8 @@
 {
   "standard": {
     "file": "HarmonySystemUI-debug.apk",
-    "sha256": "de26734ccd422bf5962b653fafca8ba2f7f6b2b49e0bb6138e2053b928e8c541",
-    "bytes": 283554,
+    "sha256": "1592465dbce5a77bb3c9ab9c39a80bbe9bf0b4307a41a5a289a49f934562529b",
+    "bytes": 316322,
     "signerSha256": "79125845c264af053c02037931a7139f22a977df2aba57c9d0d892fb21372db2",
     "aligned": true,
     "package": "io.github.chaosz.harmonysystemui",
@@ -20,9 +20,9 @@
     "debuggable": false,
     "backup": false,
     "dex": {
-      "classes.dex": "67c84b2b5bcbd49c99548f1c1176917f7050ce817480fe30369c96fe079e6c77"
+      "classes.dex": "6c2cce0900996bc90b9e69fafcafaa5f535f9003230865d871dba40d352c666a"
     },
-    "classes": 596,
+    "classes": 646,
     "toolGenerated": 1,
     "assets": {},
     "scope": [
@@ -32,8 +32,8 @@
   },
   "local": {
     "file": "HarmonySystemUI-local.apk",
-    "sha256": "760f7e9d40128eb1f1a12ae312b18e4ae4e74fe54ae9d7bd9840ae76ab827962",
-    "bytes": 1029153,
+    "sha256": "aadc708c21984275d55318f7fea7143856ca515d76bf60599bd2ba1fd7529255",
+    "bytes": 1061921,
     "signerSha256": "79125845c264af053c02037931a7139f22a977df2aba57c9d0d892fb21372db2",
     "aligned": true,
     "package": "io.github.chaosz.harmonysystemui",
@@ -51,9 +51,9 @@
     "debuggable": false,
     "backup": false,
     "dex": {
-      "classes.dex": "67c84b2b5bcbd49c99548f1c1176917f7050ce817480fe30369c96fe079e6c77"
+      "classes.dex": "6c2cce0900996bc90b9e69fafcafaa5f535f9003230865d871dba40d352c666a"
     },
-    "classes": 596,
+    "classes": 646,
     "toolGenerated": 1,
     "assets": {
       "assets/status.bin": "cf163181b3aceefe73116c14c1531094ce43f1471b771d296daa717d4cf9f3b3",

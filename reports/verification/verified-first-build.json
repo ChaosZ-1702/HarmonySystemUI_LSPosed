@@ -1,33 +1,33 @@
 {
   "profile": "build",
   "inputs": {
-    "sha256": "436edcb8009288c321eb23786b84eb62f81980da2f9d63dca8baf56ddb00cd2c",
-    "files": 294
+    "sha256": "04f9a23654db1389f93d65e40b0e0e8ee32384f094fb7c5c40d75d70be24aa08",
+    "files": 334
   },
   "completed": [
     {
       "check": "check_behavior --catalog-only",
-      "elapsedMs": 125
+      "elapsedMs": 156
     },
     {
       "check": "test",
-      "elapsedMs": 5234
+      "elapsedMs": 5907
     },
     {
       "check": "build",
-      "elapsedMs": 12657
+      "elapsedMs": 12734
     },
     {
       "check": "build --samples",
-      "elapsedMs": 3453
+      "elapsedMs": 3547
     },
     {
       "check": "audit_apk --kind standard",
-      "elapsedMs": 375
+      "elapsedMs": 390
     },
     {
       "check": "audit_apk --kind samples",
-      "elapsedMs": 344
+      "elapsedMs": 407
     }
   ],
   "passed": true

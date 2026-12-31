@@ -1,9 +1,9 @@
 {
   "standard": {
     "file": "HarmonySystemUI-debug.apk",
-    "sha256": "c6cb1ce9125a1eb7c1ef09b175f4b3ce6f82fccada66b4c428392a639286afff",
-    "bytes": 283554,
-    "signerSha256": "078f08151b8c3c093bc8de4164025eb670db769c273f8f323c054b204e8d50a4",
+    "sha256": "d9557ffdf0a09973abab251ef4884ad6eedfe51590391ad3602d4a09373584ea",
+    "bytes": 316322,
+    "signerSha256": "c7643c8100067ef6d9115587c6f9dd3414a6533dd907d9f98d18f063beef7eb5",
     "aligned": true,
     "package": "io.github.chaosz.harmonysystemui",
     "version": "0.1.0",
@@ -20,9 +20,9 @@
     "debuggable": false,
     "backup": false,
     "dex": {
-      "classes.dex": "67c84b2b5bcbd49c99548f1c1176917f7050ce817480fe30369c96fe079e6c77"
+      "classes.dex": "6c2cce0900996bc90b9e69fafcafaa5f535f9003230865d871dba40d352c666a"
     },
-    "classes": 596,
+    "classes": 646,
     "toolGenerated": 1,
     "assets": {},
     "scope": [
@@ -32,9 +32,9 @@
   },
   "local": {
     "file": "HarmonySystemUI-local.apk",
-    "sha256": "76791fa118cdf0be5741a2c450810274e65dadd7c446a780c4c0415252e3e64c",
-    "bytes": 1029153,
-    "signerSha256": "078f08151b8c3c093bc8de4164025eb670db769c273f8f323c054b204e8d50a4",
+    "sha256": "7cd018a93c5c02dd3d6c22082f611408b45c97e21d656e8e844bd10804730118",
+    "bytes": 1061921,
+    "signerSha256": "c7643c8100067ef6d9115587c6f9dd3414a6533dd907d9f98d18f063beef7eb5",
     "aligned": true,
     "package": "io.github.chaosz.harmonysystemui",
     "version": "0.1.0",
@@ -51,9 +51,9 @@
     "debuggable": false,
     "backup": false,
     "dex": {
-      "classes.dex": "67c84b2b5bcbd49c99548f1c1176917f7050ce817480fe30369c96fe079e6c77"
+      "classes.dex": "6c2cce0900996bc90b9e69fafcafaa5f535f9003230865d871dba40d352c666a"
     },
-    "classes": 596,
+    "classes": 646,
     "toolGenerated": 1,
     "assets": {
       "assets/status.bin": "cf163181b3aceefe73116c14c1531094ce43f1471b771d296daa717d4cf9f3b3",
@@ -66,9 +66,9 @@
   },
   "samples": {
     "file": "HarmonySystemUI-samples.apk",
-    "sha256": "2c19dd5bc270fa00d4a7d2b65ee675791d7886b1ebd5872e1a945cd7200b6dee",
+    "sha256": "8325f69874fe07075e8a835b6ec54091e45981d4df4614b7405d9d6e80b9c6e4",
     "bytes": 33461,
-    "signerSha256": "078f08151b8c3c093bc8de4164025eb670db769c273f8f323c054b204e8d50a4",
+    "signerSha256": "c7643c8100067ef6d9115587c6f9dd3414a6533dd907d9f98d18f063beef7eb5",
     "aligned": true,
     "package": "io.github.chaosz.harmonysystemui.samples",
     "version": "0.1.0",

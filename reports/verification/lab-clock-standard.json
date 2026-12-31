@@ -3,9 +3,9 @@
   "sdk": "37",
   "mode": "clock",
   "sha256": {
-    "HarmonySystemUI-debug.apk": "de26734ccd422bf5962b653fafca8ba2f7f6b2b49e0bb6138e2053b928e8c541",
-    "HarmonySystemUI-instrumentation.apk": "ef1ec3e56bc0812d424bac94de4f956a653ef235218cdb051704f70a3ab0499a"
+    "HarmonySystemUI-debug.apk": "1592465dbce5a77bb3c9ab9c39a80bbe9bf0b4307a41a5a289a49f934562529b",
+    "HarmonySystemUI-instrumentation.apk": "c6f1cb6694c7a431a9cd2630aceaed0aa61c872b6dd0551dea8c32aee1cd304a"
   },
   "installedPairVerified": true,
-  "result": "INSTRUMENTATION_RESULT: stream=HARMONY_PASS checks=68 minutes=15 updates=902 elapsed_ms=902953 idle_updates=0\nINSTRUMENTATION_CODE: -1"
+  "result": "INSTRUMENTATION_RESULT: stream=HARMONY_PASS checks=68 minutes=15 updates=902 elapsed_ms=902954 idle_updates=0\nINSTRUMENTATION_CODE: -1"
 }
