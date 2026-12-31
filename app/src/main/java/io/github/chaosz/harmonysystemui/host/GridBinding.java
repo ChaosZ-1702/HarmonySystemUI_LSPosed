@@ -28,6 +28,17 @@ final class GridBinding implements Binding {
     private boolean applied;
     private boolean editing, touching;
     private Object layout;
+    private GridProjection projection;
+    private Object attempted;
+    private boolean internal;
+
+    // Called before the first host consumer of a replacement grid, an edit or a teardown.
+    Object releaseForHost(Object argument) {
+        if (internal || projection == null || projection.calling()) return argument;
+        Object nativeGrid = projection.nativeArgument(argument);
+        close();
+        return nativeGrid;
+    }
 
     void pointer(boolean down) { touching = down; }
 
@@ -43,7 +54,12 @@ final class GridBinding implements Binding {
                 || Names.flag(root, "isTransitioning") || Names.flag(root, "mIsSwapFadeRunning");
         if (suspended) {
             editing = true;
-            if (childCount != -1) close();
+            if (childCount != -1 || projection != null) close();
+            return;
+        }
+        boolean talkback = accessibility != null && accessibility.isTouchExplorationEnabled();
+        if (projection != null && (talkback || !projection.current())) {
+            close();
             return;
         }
         if (root.getAlpha() < 1 || root.isLayoutRequested()) {
@@ -55,7 +71,25 @@ final class GridBinding implements Binding {
             }
             return;
         }
-        boolean talkback = accessibility != null && accessibility.isTouchExplorationEnabled();
+        if (!order.nativeOrder() && !talkback && !touching && projection == null
+                && RadioModels.is(root,Surface.GRID.host)) {
+            Object source = Names.get(root,"gridTilesResult");
+            Object listener = Names.get(root,"mTileChangedListener");
+            float expansion=Names.decimal(root,"mQsExpansion");
+            if ((expansion<=0 || expansion>=1) && source != null && attempted != source && listener != null
+                    && Names.flag(Names.get(listener,"this$0"),"mIsListening")) {
+                attempted = source;
+                internal = true;
+                try {
+                    clearTiles();
+                    var page = new GridProjection(root,order);
+                    if (page.open(source)) {
+                        projection = page;
+                        return;
+                    }
+                } finally { internal = false; }
+            }
+        }
         int boundary = Names.number(root, "dragLineIndicatorPosition");
         int displayed = Names.number(root, "dragLineDisplayLines");
         Object current = Names.get(root, "gridTilesResult");
@@ -85,7 +119,7 @@ final class GridBinding implements Binding {
             geometry = false;
         }
         if (changed) {
-            close();
+            clearTiles();
             childCount = root.getChildCount();
             geometry = true;
             editing = false;
@@ -94,7 +128,7 @@ final class GridBinding implements Binding {
                 if (!RadioModels.is(view, ITEM)) continue;
                 Tile tile = new Tile(view);
                 tiles.add(tile);
-                tile.install();
+                tile.install(projection != null);
             }
         }
         if (geometry) {
@@ -116,7 +150,7 @@ final class GridBinding implements Binding {
             if (!tile.stable()) settled = false;
             tile.feedback(true);
         }
-        if (!applied && settled && !order.nativeOrder() && !root.isLayoutRequested()) place();
+        if (projection == null && !applied && settled && !order.nativeOrder() && !root.isLayoutRequested()) place();
     }
 
     private void place() {
@@ -150,6 +184,18 @@ final class GridBinding implements Binding {
     }
 
     @Override public void close() {
+        attempted = null;
+        internal = true;
+        try { clearTiles(); }
+        finally {
+            GridProjection page = projection;
+            projection = null;
+            try { if (page != null) page.close(); }
+            finally { internal = false; }
+        }
+    }
+
+    private void clearTiles() {
         Throwable error = null;
         for (int i = tiles.size()-1; i >= 0; --i) {
             try { tiles.get(i).close(root); } catch (Throwable failure) { error = failure; }
@@ -223,11 +269,12 @@ final class GridBinding implements Binding {
                     && Names.number(item, "gridRow") == row && Names.number(item, "gridCol") == column;
         }
 
-        void install() {
+        void install(boolean projected) {
             if (key == null || face == null || visibility != View.VISIBLE || Names.flag(face, "mIsCustomTile"))
                 return;
             ControlBinding.font(style, face, 500, "mLabel", "mLargeTextView", "mNormalTextView");
             ControlBinding.font(style, face, 400, "mSubLabel", "mNormalSubLabel", "mLargeSubLabel");
+            if (projected) GridLabels.apply(style,face,item);
             line = Ui.dark(face.getContext()) ? 0x36ffffff : 0x52ffffff;
             View small = (View) Names.get(face, "mActiveBg");
             View big = (View) Names.get(face, "mBigActiveBg");

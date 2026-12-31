@@ -31,6 +31,11 @@ final class Anchor implements View.OnAttachStateChangeListener, ViewTreeObserver
         reconcile(runtime.token());
     }
 
+    Object releaseGrid(Object argument) {
+        if (binding instanceof GridBinding grid) return grid.releaseForHost(argument);
+        return argument;
+    }
+
     void pointer(boolean down) {
         if (ended) return;
         touching = down;

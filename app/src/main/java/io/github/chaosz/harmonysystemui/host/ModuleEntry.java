@@ -84,6 +84,7 @@ public final class ModuleEntry extends XposedModule {
         }
         try {
             Class<?> grid = Class.forName(Surface.GRID.host,false,loader);
+            installGrid(loader,grid,runtime);
             for (String name : new String[]{"onInterceptTouchEvent","onTouchEvent"}) {
                 after(signature(grid,name,boolean.class,MotionEvent.class), c -> {
                     // mIsActionDownInCard is the target of the LAST down, not current pointer state.
@@ -263,6 +264,39 @@ public final class ModuleEntry extends XposedModule {
             notice(margin,runtime,(c,result) -> groups.topPadding((ViewGroup)c.getThisObject(),(int)result));
             groups.enablePages();
         } catch (Throwable missing) { diagnostic("group-pages-native",missing); }
+    }
+
+    private void installGrid(ClassLoader loader,Class<?> grid,HostRuntime runtime)
+            throws ReflectiveOperationException {
+        Class<?> page = Class.forName(PanelTiles.VIEWS+"GridTilesResult",false,loader);
+        Class<?> fragment = Class.forName(PanelTiles.FRAGMENT,false,loader);
+        Class<?> listener = Class.forName("com.android.systemui.controllercenter.HnControlCenterContainer$editStateListener$1",false,loader);
+        Class<?> state = Class.forName("com.android.systemui.controllercenter.repository.EditState",false,loader);
+        for (String name : new String[]{"clearAllChildViews","resetGridTilesResult","onDetachedFromWindow"})
+            beforeGrid(signature(grid,name,void.class),runtime,null,false);
+        for (String name : new String[]{"addChildViews","removeChildViews"})
+            beforeGrid(signature(grid,name,void.class,java.util.List.class),runtime,null,false);
+        beforeGrid(signature(grid,"onConfigurationChanged",void.class,android.content.res.Configuration.class),
+                runtime,null,false);
+        beforeGrid(signature(grid,"updateGridResult",void.class,page),runtime,null,true);
+        beforeGrid(signature(listener,"onStateChanged",void.class,state),runtime,"this$0",false);
+        beforeGrid(signature(fragment,"onDestroyView",void.class),runtime,"controlCenterContainer",false);
+        beforeGrid(signature(fragment,"setListening",void.class,boolean.class),runtime,"controlCenterContainer",false);
+    }
+
+    private void beforeGrid(Method method,HostRuntime runtime,String field,boolean publishes) {
+        hook(method).setExceptionMode(ExceptionMode.PROTECTIVE).intercept(c -> {
+            Object[] replacement=null;
+            try {
+                Object receiver=c.getThisObject();
+                Object root=field==null ? receiver : Names.get(receiver,field);
+                Object argument=publishes ? c.getArg(0) : null;
+                Object value=runtime.releaseGrid(root,argument);
+                // The label observer can republish container.gridTilesResult itself.
+                if (publishes && value!=argument) replacement=new Object[]{value};
+            } catch (Throwable failure) { runtime.failed(Part.CONTROL,failure); }
+            return replacement==null ? c.proceed() : c.proceed(replacement);
+        });
     }
 
     private interface Result { Object apply(Chain chain,Object result) throws Throwable; }

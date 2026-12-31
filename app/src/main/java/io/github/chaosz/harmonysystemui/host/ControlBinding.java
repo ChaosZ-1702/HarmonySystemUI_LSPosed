@@ -29,6 +29,7 @@ final class ControlBinding implements Binding {
         switch (surface) {
             case HEADER -> {
                 font(style, root, 600, "mTitle", "mPluginText");
+                ControlEditorLink.attach(style,root);
                 for (String key : new String[]{"mSettingsButton", "mPowerButton", "mEditButton",
                         "mBtnAdd", "mBtnDone", "mBtnReset"}) {
                     View v = (View) Names.get(root, key);

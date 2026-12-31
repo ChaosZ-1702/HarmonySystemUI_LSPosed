@@ -85,6 +85,12 @@ public final class LabRunner extends Instrumentation {
                 finish(Activity.RESULT_OK,results);
                 return;
             }
+            if ("projection".equals(mode)) {
+                new ProjectionLab(activity,this).run();
+                results.putString("stream","HARMONY_PASS checks="+checks);
+                finish(Activity.RESULT_OK,results);
+                return;
+            }
             if ("strip".equals(mode)) {
                 new StripLab(activity,this).run();
                 results.putString("stream","HARMONY_PASS checks="+checks);
@@ -140,6 +146,7 @@ public final class LabRunner extends Instrumentation {
             new GridLab(activity, this).run();
             new ReceiptLab(activity, this).run();
             new CardLab(activity, this).run();
+            new ProjectionLab(activity,this).run();
             new ControlLab(activity, this).run();
             new MediaLab(activity, this).run();
             new SliderLab(activity, this).run();

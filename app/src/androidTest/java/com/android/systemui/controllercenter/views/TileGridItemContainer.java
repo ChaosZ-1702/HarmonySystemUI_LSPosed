@@ -17,11 +17,17 @@ import static com.android.systemui.DrawingCatalog.synthetic;
 public final class TileGridItemContainer extends FrameLayout {
     public int gridRow, gridCol, clicked, held;
     public boolean isEditing, isResizing, mIsTileDragging, mIsAnimatingSnap;
-    public Spec spec;
+    public com.android.systemui.qs.pipeline.shared.TileSpec spec;
+    public com.android.systemui.qs.panels.ui.viewmodel.TileViewModel tileViewModel;
+    public View hnCardView;
+    public int cleanups;
+    public void cleanup() { cleanups++; }
     public record Span(int colSpan, int rowSpan) {}
     public Span span=new Span(1,1);
     public Face tileView;
-    public record Spec(String baseKey) {}
+    public static class Spec extends com.android.systemui.qs.pipeline.shared.TileSpec {
+        public Spec(String id) { super(id); }
+    }
     public static final class State {
         public boolean isTransient, disabledByPolicy;
         public int state;

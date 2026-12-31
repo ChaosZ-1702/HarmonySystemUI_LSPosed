@@ -28,9 +28,12 @@ public final class SettingsActivity extends Activity {
     private TextView reset, order;
     private Switch master;
     private boolean rendering;
+    private boolean openEditor;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        openEditor = state==null && io.github.chaosz.harmonysystemui.core.Controls.EDIT_ACTION
+                .equals(getIntent().getAction());
         app = ((ModuleApp) getApplication()).client();
         if (android.os.Build.VERSION.SDK_INT < 35) getWindow().setDecorFitsSystemWindows(false);
         ScrollView scroll = new ScrollView(this);
@@ -144,7 +147,21 @@ public final class SettingsActivity extends Activity {
     private void refresh() {
         if (rendering) return;
         rendering = true;
-        try { renderState(); } finally { rendering = false; }
+        try {
+            renderState();
+            // The public action carries no values. Only the private editor may accept a user save.
+            if (openEditor && hasWindowFocus() && app.writable()
+                    && app.settings.enabled(Settings.Part.CONTROL)) {
+                openEditor = false;
+                startActivity(new Intent(this,OrderActivity.class).putExtra(OrderActivity.PREVIEW,false));
+                finish();
+            }
+        } finally { rendering = false; }
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused && openEditor && app!=null) refresh();
     }
 
     private void renderState() {

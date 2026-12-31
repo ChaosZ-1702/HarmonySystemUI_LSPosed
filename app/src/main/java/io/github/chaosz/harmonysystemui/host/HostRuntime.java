@@ -220,6 +220,16 @@ final class HostRuntime implements Anchor.Owner {
         if (owner != null) owner.statusTouch(phone, event, handled);
     }
 
+    // Even when a preference change is waiting for the UI thread, return borrowed views first.
+    Object releaseGrid(Object root,Object argument) {
+        Anchor owner;
+        synchronized (roots) {
+            WeakReference<Anchor> link = roots.get(root);
+            owner = link == null ? null : link.get();
+        }
+        return owner == null ? argument : owner.releaseGrid(argument);
+    }
+
     void pointer(View root, boolean down) {
         Anchor owner;
         synchronized (roots) {

@@ -77,8 +77,8 @@ public final class OrderEditor extends LinearLayout {
         TextView title = heading(c, demo ? tr(c,"预览排序","Preview order") : tr(c,"控制中心排序","Control order"));
         main.addView(title,row(c,15));
         String explanation = demo ? tr(c,"只影响示例界面。长按拖动，或依次点选两项交换。","Only changes the preview. Hold and drag, or tap two items to swap.")
-                : tr(c,"在原区域内按此顺序优先排列，未选项保留。长按拖动，或依次点选两项交换。",
-                    "Prioritize existing tiles within their section. Other tiles stay available. Hold and drag or tap two items to swap.");
+                : tr(c,"长按拖动，或依次点选两项交换。仅显示系统支持的选中项，其他厂商功能保留。长按控制中心的编辑键可返回本页。",
+                    "Hold and drag, or tap two items to swap. Supported selections and other device controls appear together. Hold the system edit button to return.");
         main.addView(text(c,explanation,13,secondary(c),false), row(c,8));
         LinearLayout tabs = linear(c,false);
         group = action(c,"",false, () -> {
@@ -150,7 +150,7 @@ public final class OrderEditor extends LinearLayout {
         }
         String extra;
         if (cards) extra = tr(c,"媒体占两行。设备协同、免打扰等项目按系统实际支持显示。", "Media spans two rows. Devices and focus controls depend on availability.");
-        else extra = tr(c,"可选 " + Controls.MIN + " 至 " + Controls.MAX + " 项。下方列表只代表模块能识别的类型。", "Choose " + Controls.MIN + "–" + Controls.MAX + " priorities. The list shows recognized types.");
+        else extra = tr(c,"可选 " + Controls.MIN + " 至 " + Controls.MAX + " 项。应用提供的开关需先通过系统编辑添加。", "Choose " + Controls.MIN + "–" + Controls.MAX + " tiles. Add app tiles in the system editor first.");
         TextView note = text(c,extra,12,secondary(c),false);
         pad(note, 4, 12);
         body.addView(note, row(c,4));

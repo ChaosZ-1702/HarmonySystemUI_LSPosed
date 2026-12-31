@@ -12,6 +12,7 @@ import java.util.Map;
 public final class Controls {
     private Controls() {}
 
+    public static final String EDIT_ACTION = "io.github.chaosz.harmonysystemui.EDIT_CONTROLS";
     public static final String PREF = "control_order_v1";
     // SceneBoard Constants.static_initializer 0x1742d0 reads cc.toggles.count.{min,max}.
     // The resource strings toggle_min/max (8 and 16) do not drive the editing comparisons.

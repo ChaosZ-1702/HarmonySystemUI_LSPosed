@@ -40,7 +40,14 @@ def obj(name):
     return 'L' + name.replace('.', '/') + ';'
 
 
-# ! declared instance hook, * declared static hook, other methods via getMethod,
+QS = SYS + 'qs.'
+MODEL = obj(QS+'panels.ui.viewmodel.TileViewModel')
+TILE_SPEC = obj(QS+'pipeline.shared.TileSpec')
+QS_TILE = obj(SYS+'plugins.qs.QSTile')
+CTX = 'Landroid/content/Context;'
+GRID_ITEM = obj(CC+'views.TileGridItemContainer')
+
+# ! declared instance hook, * declared static hook, + public static method, other methods via getMethod,
 # plain names are fields. The TSV also locks every field's exact descriptor.
 SPEC = {
     'P1': {
@@ -130,11 +137,31 @@ SPEC = {
             !onInterceptTouchEvent({TOUCH})Z !onTouchEvent({TOUCH})Z
             isEditMode isDragging isResizing isDraggingIndicator isTransitioning mIsSwapFadeRunning
             dragLineIndicatorPosition dragLineDisplayLines gridTilesResult mUnitWidth mUnitHeight
-            mMarginBetweenCol mMarginBetweenRow""",
-        CC+'views.GridTilesResult': 'maxColumns tiles',
-        CC+'views.HnTileGridItem': 'gridItemContainer row col',
+            mMarginBetweenCol mMarginBetweenRow mUnitHeightWidthLabel mMarginBetweenRowWidthLabel
+            mTileChangedListener qsPanelViewModel mQsExpansion
+            !addChildViews(Ljava/util/List;)V !removeChildViews(Ljava/util/List;)V !clearAllChildViews()V
+            !resetGridTilesResult()V !onDetachedFromWindow()V !onConfigurationChanged(Landroid/content/res/Configuration;)V
+            !updateGridResult({obj(CC+'views.GridTilesResult')})V""",
+        CC+'HnControlCenterContainer$editStateListener$1':
+            'this$0 !onStateChanged('+obj(CC+'repository.EditState')+')V',
+        QS+'HnPluginFragment$mTileOrderChangedListener$1': 'this$0',
+        QS+'HnPluginFragment': 'controlCenterContainer mIsListening mLastHnMode qsPlacementEx !onDestroyView()V !setListening(Z)V',
+        QS+'panels.HnQSPanelViewModelImpl': 'mHost mContext tilesInter',
+        QS+'QSHostAdapter': 'getUserId()I',
+        QS+'pipeline.domain.interactor.CurrentTilesInteractorImpl': 'hnCurrentTilesInteractorEx',
+        QS+'pipeline.HnCurrentTilesInteractorImpl': f"""
+            mCurrentUser mHnCardFactory getAllTilesMap()Ljava/util/Map;
+            isSpecAvailable({STR})Z isBlacklistTile({STR})Z createTile({STR}){QS_TILE}
+            getHnMode()Lcom/hihonor/systemui/utils/SystemUiBaseUtil$ModeType;""",
+        CC+'HnCardFactory': 'getCardViewController('+STR+')'+obj(CC+'IHnCardViewController'),
+        SYS+'plugins.qs.QSTile': 'isAvailable()Z destroy()V setTileSpec('+STR+')V',
+        QS+'pipeline.shared.TileSpec$Companion': '+create('+STR+')'+TILE_SPEC,
+        QS+'panels.ui.viewmodel.TileViewModel': f'spec tile <init>({QS_TILE}{TILE_SPEC}{CTX})V',
+        QS+'QsPlacementImpl': f'createTileGridItemContainerBySpec({CTX}{MODEL}){GRID_ITEM}',
+        CC+'views.GridTilesResult': 'maxColumns tiles <init>(IILjava/util/List;)V',
+        CC+'views.HnTileGridItem': f'gridItemContainer row col <init>({GRID_ITEM}II)V',
         CC+'views.GridSpan': 'rowSpan colSpan',
-        CC+'views.TileGridItemContainer': 'spec tileView gridRow gridCol span isEditing isResizing mIsTileDragging mIsAnimatingSnap',
+        CC+'views.TileGridItemContainer': 'spec tileView tileViewModel hnCardView cleanup()V gridRow gridCol span isEditing isResizing mIsTileDragging mIsAnimatingSnap',
         SYS+'qs.pipeline.shared.TileSpec': 'baseKey()'+STR,
         TILE+'QSTileCardView': """
             mIsCustomTile mLabel mLargeTextView mNormalTextView mSubLabel mNormalSubLabel mLargeSubLabel
@@ -146,7 +173,9 @@ SPEC = {
         TILE+'QSTileImpl$DrawableIconWithRes': 'mId',
         TILE+'dataclass.StateRecord': 'spec state inAnim',
         SYS+'plugins.qs.QSTile$State': 'state isTransient disabledByPolicy spec slash sideViewCustomDrawable iconSupplier icon',
-        CC+'HnControlCenterHeader': ATTACH+' mTitle mPluginText mSettingsButton mPowerButton mEditButton mBtnAdd mBtnDone mBtnReset',
+        CC+'HnControlCenterHeader': ATTACH+' mTitle mPluginText mSettingsButton mPowerButton mEditButton mBtnAdd mBtnDone mBtnReset isEditAllowed isUnAvailableState()Z mPanelViewControllerEx mActivityStarter',
+        PHONE+'HnPanelViewControllerEx': 'isPanelTracking()Z isSubPanelShow()Z isSwiping()Z',
+        SYS+'plugins.ActivityStarter': 'startActivity(Landroid/content/Intent;Z)V',
         SYS+'media.HnControlCenterMediaView': ATTACH+' mFirstTitle mNotPlayingText mSecondTitle mBackground mMusicImage mMediaProgressBar mActionPrev mActionPlayPause mActionNext',
         SYS+'settings.brightness.HnCentralSliderView': ATTACH+' isSliderViewFromDialog mSliderFrame mSlider isMirrorView()Z',
         SYS+'settings.brightness.HnCentralToggleSlider': """
@@ -298,8 +327,8 @@ def contract(path):
         for receiver, text in specs.items():
             for spec in text.split() or ['']:
                 is_hook = spec.startswith(('!','*'))
-                static = spec.startswith('*')
-                name = spec.lstrip('!*')
+                static = spec.startswith(('*','+'))
+                name = spec.lstrip('!*+')
                 is_method = '(' in name
                 key = obj(receiver)
                 if name:
@@ -321,7 +350,7 @@ def contract(path):
                 if is_hook:
                     hooks.add(entry.signature)
                 fields.add(name.split('(')[0])
-                mode = ('static-hook' if static else 'hook' if is_hook else 'public'
+                mode = ('public-static' if static and not is_hook else 'static-hook' if static else 'hook' if is_hook else 'public'
                         if is_method else 'field' if name else 'class')
                 writer.writerow((part,receiver,mode,entry.dex,hex(entry.offset) if entry.offset else '-',
                                  hex(entry.flags),entry.signature))
