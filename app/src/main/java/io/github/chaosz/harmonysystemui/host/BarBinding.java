@@ -17,12 +17,13 @@ import static io.github.chaosz.harmonysystemui.host.OverlaySlot.visible;
 
 /** Mount only in verified SystemUI slots. User content, tint callbacks and accessibility remain native. */
 final class BarBinding implements Binding {
-    private record Picture(Object item, int color, boolean rtl, int flags) {}
+    record Picture(Object item, int color, boolean rtl, int flags) {}
     private final CapsuleBoundary capsule = new CapsuleBoundary();
     private final SlotPool slots = new SlotPool(capsule);
     private final StatusPainter painter = new StatusPainter();
     private final View root;
     private final BarBudget budget = new BarBudget();
+    private final StatusStrip strip;
     private float density;
     private boolean rtl;
     private final BarTint tint = new BarTint();
@@ -36,9 +37,12 @@ final class BarBinding implements Binding {
 
     BarBinding(View root) {
         this.root = root;
+        strip = new StatusStrip((ViewGroup)root,slots,painter,budget);
         density = root.getResources().getDisplayMetrics().density;
         rtl = root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
+
+    Plan positions() { return strip.positions(); }
 
     void observe(Anchor owner, View phone, MotionEvent event, boolean handled) {
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
@@ -76,8 +80,8 @@ final class BarBinding implements Binding {
             return;
         }
         if (state == CapsuleBoundary.State.READY) {
-            // Leave type metrics, padding, native notification limits and gestures to the host.
-            clearStyle();
+            // Keep host type metrics and gestures. Reserve both physical capsule boundaries.
+            if (style!=null) clearStyle();
             density = scale;
             rtl = reverse;
         } else {
@@ -94,8 +98,8 @@ final class BarBinding implements Binding {
                 prepare(style);
             }
             if (clockMode != null) clockMode.reconcile();
-            budget.update(root, zone, density, rtl);
         }
+        strip.begin(zone,density,rtl,tint.uniform(root));
         if (system instanceof View view && visible(view)) {
             battery((View) Names.get(system, "mBatteryView"));
             wifi((View) Names.get(system, "mWifiCombo"));
@@ -108,6 +112,10 @@ final class BarBinding implements Binding {
         if (visible(zone) && RadioModels.is(zone, "com.android.systemui.statusbar.HwSystemIconParentView")) {
             more((ViewGroup) Names.get(zone, "mIconAreaMore"));
             more((ViewGroup) Names.get(zone, "mNetWorkAreaMore"));
+        }
+        if (!strip.finish(capsule,locked)) {
+            if (state==CapsuleBoundary.State.CLEAR) budget.update(root,zone,density,rtl);
+            else budget.close();
         }
         slots.finish();
     }
@@ -156,7 +164,7 @@ final class BarBinding implements Binding {
         if (b == null) return;
         // Honor chooses whether the indicator belongs inside or beside the digits.
         float design = badge ? b.width() : 28;
-        slots.draw(body, new Picture(b, ink, rtl, badge ? 1 : 0), design, 16,
+        strip.offer(body, new Picture(b, ink, rtl, badge ? 1 : 0), design,
                 c -> painter.battery(c, b, ink, rtl, badge));
         if (!badge && !b.sideBadge().isEmpty()) {
             View side = (View) Names.get(v, b.charging() ? "mOutsideChargeView" : "mOutsideSaveView");
@@ -193,16 +201,20 @@ final class BarBinding implements Binding {
             // Badge views stay in their own position. Warnings and hotspot indicators keep their native art.
             int ink = tint.image(body);
             if (Color.alpha(ink) == 0) return;
-            slots.draw(body, new Picture(state, ink, false, 0), state.width(), 16,
-                    c -> painter.wifi(c, state, ink));
             View data = Names.find(v, "wifi_inout");
-            if (!visible(data) || visible(Names.find(v, "wifi_noInternet"))) return;
-            Flow flow = HostIcons.flow(RadioModels.resource(data));
+            Flow flow = visible(data)?HostIcons.flow(RadioModels.resource(data)):Flow.NONE;
+            if (visible(Names.find(v, "wifi_noInternet")) || visible(data)
+                    && (flow==Flow.NONE || Color.alpha(tint.image(data))==0)) {
+                slots.draw(body,new Picture(state,ink,false,0),state.width(),16,c -> painter.wifi(c,state,ink));
+                return;
+            }
+            strip.offer(body, new Picture(state, ink, false, 0), state.width(),
+                    c -> painter.wifi(c, state, ink));
             if (flow != Flow.NONE) {
                 Wifi badge = new Wifi(state.bars(), state.generation(), state.plus(), flow, false, state.metered());
                 int arrow = tint.image(data);
                 if (Color.alpha(arrow) == 0) return;
-                slots.draw(data, new Picture(badge, arrow, false, 1), badge.width(), 16,
+                strip.offer(data, new Picture(badge, arrow, false, 1), badge.width(),
                         c -> painter.wifiBadge(c, badge, arrow));
             }
         }
@@ -239,15 +251,27 @@ final class BarBinding implements Binding {
         float budget = target.getWidth() / density;
         // A dual-row native source carries no second technology label. Never infer one.
         Mobile mobile = signal.measure(hasStack ? 20 : signal.second() == null ? Float.MAX_VALUE : budget);
-        if (mobile.width() <= 0) return;
-        slots.draw(target, new Picture(signal, ink, rtl, mobile.mode().ordinal()), mobile.width(), 16,
+        strip.offer(target, new Picture(signal, ink, rtl, mobile.mode().ordinal()), mobile.width(),
                 c -> painter.network(c, signal, mobile, ink, rtl));
     }
 
     private void technologyBadge(View target) {
         if (!visible(target)) return;
         Mark hd = HostIcons.mark(RadioModels.resource(target));
-        if (hd == Mark.HD || hd == Mark.VOLTE_PLUS) mark(target, hd, tint.image(target));
+        if (hd != Mark.HD && hd != Mark.VOLTE_PLUS) return;
+        int ink=tint.image(target);
+        if (Color.alpha(ink)==0) return;
+        if (target.getParent() instanceof ViewGroup parent) {
+            for (int i=0;i<parent.getChildCount();i++) {
+                View other=parent.getChildAt(i);
+                if (other!=target && visible(other)) {
+                    // A SIM number/superscript is positioned against this particular badge.
+                    slots.draw(target,new Picture(hd,ink,rtl,0),hd.width,16,c -> painter.mark(c,hd,ink,rtl));
+                    return;
+                }
+            }
+        }
+        mark(target,hd,ink);
     }
 
     private void more(ViewGroup container) {
@@ -292,17 +316,20 @@ final class BarBinding implements Binding {
 
     private void mark(View v, Mark mark, int tint) {
         if (Color.alpha(tint) == 0) return;
-        slots.draw(v, new Picture(mark, tint, rtl, 0), mark.width, 16, c -> painter.mark(c, mark, tint, rtl));
+        strip.offer(v, new Picture(mark, tint, rtl, 0), mark.width, c -> painter.mark(c, mark, tint, rtl));
     }
 
     private void clearStyle() {
         Style old = style;
         style = null;
         carrier = null;
-        try { releaseClock(); }
+        try { strip.close(); }
         finally {
-            try { budget.close(); }
-            finally { if (old != null) old.close(); }
+            try { releaseClock(); }
+            finally {
+                try { budget.close(); }
+                finally { if (old!=null) old.close(); }
+            }
         }
     }
 

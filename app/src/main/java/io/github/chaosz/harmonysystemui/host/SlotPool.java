@@ -13,12 +13,16 @@ final class SlotPool implements AutoCloseable {
 
     void draw(View target, Object key, float width, float height, OverlaySlot.Renderer renderer) {
         if (!OverlaySlot.visible(target) || capsule != null && !capsule.permits(target)) return;
+        slot(target).show(target, key, width, height, renderer);
+    }
+
+    OverlaySlot slot(View target) {
         OverlaySlot slot = slots.get(target);
         if (slot == null) {
             slot = new OverlaySlot();
             slots.put(target, slot);
         }
-        slot.show(target, key, width, height, renderer);
+        return slot;
     }
 
     void finish() {

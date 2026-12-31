@@ -225,7 +225,33 @@ public final class StatusRules {
         // HwNotificationIconContainer allocates one extra cell at the overflow index.
         return count <= cells || cells < 1 ? ceiling : Math.min(ceiling, cells - 1);
     }
-    public static Plan layout(Frame frame, Content content) { return new Layout(frame, content).place(); }
+    /** An already occupied part of the bar. Coordinates are physical, in vp, not mirrored.
+     * No text, icon contents or notification keys are copied into a layout decision. */
+    public record Fixed(Slot slot, float x, float end) {
+        public Fixed {
+            if (slot != Slot.CAPSULE && slot != Slot.PRIVACY && slot != Slot.MARK
+                    || x < 0 || !(end > x) || !Float.isFinite(end)) throw new IllegalArgumentException("fixed slot");
+        }
+    }
+    /** The OS can already own the live capsule, privacy chip and notification shelf.
+     * Constrain the same allocator to their measured edges. A zero step means no native shelf. */
+    public record Rails(List<Fixed> occupied, float appLeft, float appRight, float step, int ceiling,
+                        boolean movable) {
+        public Rails(List<Fixed> fixed,float lo,float hi,float step,int ceiling) {
+            this(fixed,lo,hi,step,ceiling,false);
+        }
+        public Rails {
+            occupied = List.copyOf(occupied);
+            if (!Float.isFinite(appLeft + appRight + step) || appLeft < 0 || appRight < appLeft
+                    || step < 0 || ceiling < 0) throw new IllegalArgumentException("icon rail");
+        }
+        public static final Rails FREE = new Rails(List.of(),0,0,0,ICON_LIMIT);
+    }
+
+    public static Plan layout(Frame frame, Content content) { return layout(frame,content,Rails.FREE); }
+    public static Plan layout(Frame frame, Content content, Rails rails) {
+        return new Layout(frame, content, rails).place();
+    }
 
     private static final class Layout {
         final Frame f;
@@ -236,10 +262,19 @@ public final class StatusRules {
         int shown;
         Mobile mobile = new Mobile(Mode.NONE, 0);
 
-        Layout(Frame f, Content c) {
+        final Rails rails;
+        final ArrayList<Fixed> guards = new ArrayList<>();
+
+        Layout(Frame f, Content c, Rails rails) {
+            this.rails = rails;
             this.f = f;
             this.c = c;
             gap = (float) Math.floor(2 * f.density) / f.density;
+            for (Fixed p:rails.occupied) {
+                if (p.end > f.width) throw new IllegalArgumentException("outside bar");
+                guards.add(f.rtl ? new Fixed(p.slot,f.width-p.end,f.width-p.x) : p);
+            }
+            guards.sort(java.util.Comparator.comparingDouble(Fixed::x));
             start = Math.max(23, f.rtl ? f.insetRight : f.insetLeft);
             end = f.width - Math.max(f.keyguard ? 26 : 12, f.rtl ? f.insetLeft : f.insetRight);
             float a = f.rtl ? f.width - f.holeRight : f.holeLeft;
@@ -265,7 +300,30 @@ public final class StatusRules {
             rightBound = start;
         }
 
+        private void leftRail() {
+            for (Fixed g:guards) {
+                if (g.end + gap <= start) continue;
+                if (g.x - gap <= start) start = g.end + gap;
+                else { leftBound = Math.min(leftBound,g.x - gap); break; }
+            }
+        }
+
+        private float freeEnd(float required) {
+            float e = end;
+            for (int i=guards.size()-1;i>=0;--i) {
+                Fixed p = guards.get(i);
+                if (p.x - gap >= e) continue;
+                if (p.end + gap <= e - required) break;
+                e = p.x - gap;
+            }
+            return e;
+        }
+
         Plan place() {
+            int protectedIndex = -1;
+            for (Fixed g:guards) add(g.slot, protectedIndex--,g.x,g.end-g.x,
+                    g.slot == Slot.CAPSULE ? Why.CAPSULE : Why.RESERVED);
+            leftRail();
             // The privacy slot belongs to the OS and must never be hidden by immersive apps.
             if (c.privacy) {
                 if (middleEdge > 0 && end - Mark.PRIVACY.width < rightBound) {
@@ -296,6 +354,15 @@ public final class StatusRules {
             if (c.cellular != null) {
                 float budget = end - rightBound - (c.wifi == null ? 0 : gap + c.wifi.width());
                 mobile = c.cellular.measure(budget);
+                // An immovable sibling can split the right lane in two. Try the real compact
+                // branch before displacing the wireless icon or giving the lane back.
+                if (!guards.isEmpty() && mobile.mode == Mode.SEPARATE) {
+                    float need = mobile.width + (c.wifi == null ? 0 : gap + c.wifi.width());
+                    if (freeEnd(need)-rightBound < need) {
+                        float min = Math.max(c.cellular.first.radio().stack,c.cellular.second.radio().stack);
+                        if (freeEnd(min)-rightBound >= min) mobile = c.cellular.measure(min);
+                    }
+                }
                 if (mobile.mode == Mode.HIDDEN && c.wifi != null)
                     mobile = c.cellular.measure(end - rightBound);
                 if (mobile.mode != Mode.NONE) right(Slot.SIGNAL, 0, mobile.width,
@@ -305,8 +372,10 @@ public final class StatusRules {
             Mark[] priority = Mark.values();
             EnumSet<Mark> present = EnumSet.noneOf(Mark.class);
             present.addAll(c.icons);
-            if (present.contains(Mark.PAIRED)) present.remove(Mark.BLUETOOTH);
-            if (present.contains(Mark.VOLTE_PLUS)) present.remove(Mark.HD);
+            if (present.contains(Mark.PAIRED) && present.remove(Mark.BLUETOOTH))
+                hide(Slot.MARK,Mark.BLUETOOTH.ordinal(),Why.POLICY);
+            if (present.contains(Mark.VOLTE_PLUS) && present.remove(Mark.HD))
+                hide(Slot.MARK,Mark.HD.ordinal(),Why.POLICY);
             for (int i = priority.length - 1; i >= 0; --i) {
                 Mark mark = priority[i];
                 if (!present.contains(mark) || mark == Mark.PRIVACY || mark == Mark.OVERFLOW) continue;
@@ -323,12 +392,43 @@ public final class StatusRules {
                 } else hide(Slot.CAPSULE, 0, Why.SPACE);
             }
             if (c.operatorWidth > 0) {
-                float w = Math.min(c.operatorWidth, leftBound - start);
+                float available=leftBound-start;
+                if (rails.step>0 && c.notifications>0) {
+                    // A live status shelf needs at least its real overflow cell. Let the host
+                    // remeasure the operator before using that space on the next traversal.
+                    float reserved=Math.max(4,gap)+Math.max(rails.step,14);
+                    if (available>=14+reserved) available-=reserved;
+                }
+                float w = Math.min(c.operatorWidth, available);
                 left(Slot.OPERATOR, 0, w >= 14 ? w : 0, w < c.operatorWidth ? Why.ELLIPSIZED : Why.FITS);
             }
             if (c.capsuleWidth == 0 || middleEdge > 0 || c.operatorWidth > 0)
                 start += Math.max(0, 4 - gap);
             int count = c.notifications;
+            if (rails.step > 0 && count > 0) {
+                // Android owns the launch/overflow targets and may have larger cells than Ark.
+                // The rail is the actual remaining parent space, never a previously capped child.
+                float a = f.rtl ? f.width-rails.appRight : rails.appLeft;
+                float b = f.rtl ? f.width-rails.appLeft : rails.appRight;
+                // A dedicated lane may move with the clock. It keeps its measured capacity,
+                // never expands past the nearest fixed region, cutout or right-hand glyph.
+                if (rails.movable) b=Math.min(f.width,Math.max(start,a)+(b-a));
+                start = Math.max(start,a);
+                leftBound = Math.min(leftBound,b);
+                int cells = Math.max(0,Math.min(notificationBudget(leftBound-start,count),
+                        (int)Math.floor((leftBound-start+.001f)/rails.step)));
+                if (f.immersive) cells = 0;
+                shown = Math.min(rails.ceiling, count>cells ? Math.max(0,cells-1) : cells);
+                float icon = Math.min(14,rails.step);
+                float off = (rails.step-icon)*.5f;
+                for (int i=0;i<shown;i++) add(Slot.APP,i,start+i*rails.step+off,icon,Why.FITS);
+                if (shown<count) {
+                    if (cells>shown) add(Slot.MORE,count-shown,start+shown*rails.step+off,icon,Why.LIMIT);
+                    else hide(Slot.MORE,count-shown,Why.SPACE);
+                    hide(Slot.APP,shown,shown==rails.ceiling || count>ICON_LIMIT ? Why.LIMIT : Why.SPACE);
+                }
+                return new Plan(out,mobile,shown,count-shown);
+            }
             int budget = notificationBudget(leftBound - start, count);
             int normal = count > budget ? Math.max(0, budget - 1) : budget;
             if (f.immersive) normal = 0;
@@ -348,10 +448,12 @@ public final class StatusRules {
             start += w + gap;
         }
         void right(Slot s, int i, float w, Why reason) {
-            if (w <= 0 || end - w < rightBound || f.immersive && s != Slot.PRIVACY) {
+            float edge = freeEnd(w);
+            if (w <= 0 || edge - w < rightBound || f.immersive && s != Slot.PRIVACY) {
                 hide(s, i, Why.SPACE);
                 return;
             }
+            end = edge;
             add(s, i, end - w, w, reason);
             end -= w + gap;
         }

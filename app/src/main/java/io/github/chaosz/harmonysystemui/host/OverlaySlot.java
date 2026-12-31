@@ -50,7 +50,7 @@ final class OverlaySlot implements AutoCloseable {
                 && v.getAlpha() == 1 && v.getWidth() > 0 && v.getHeight() > 0;
     }
 
-    private boolean stable(View v, ViewGroup owner) {
+    boolean stable(View v, ViewGroup owner) {
         if (!visible(v) || !visible(owner) || v.getAnimation() != null || v.hasTransientState()
                 || v.getRotation() != 0 || v.getRotationX() != 0 || v.getRotationY() != 0
                 || v.getScaleX() != 1 || v.getScaleY() != 1 || v.getClipBounds() != null
@@ -65,6 +65,12 @@ final class OverlaySlot implements AutoCloseable {
     }
 
     void show(View target, Object key, float designWidth, float designHeight, Renderer renderer) {
+        show(target,key,designWidth,designHeight,renderer,null,0,0,0,0);
+    }
+
+    /** Project a non-interactive status glyph into the approved coordinates of its own bar. */
+    void show(View target, Object key, float designWidth, float designHeight, Renderer renderer,
+              ViewGroup bar, int projectedX, int projectedY, int projectedW, int projectedH) {
         used = true;
         if (target != source || target != null && target.getParent() != parent) close();
         if (target == null || !(target.getParent() instanceof ViewGroup owner) || !stable(target, owner)
@@ -72,17 +78,21 @@ final class OverlaySlot implements AutoCloseable {
             close();
             return;
         }
-        int w = target.getWidth(), h = target.getHeight();
-        int left = Math.round(target.getX()), top = Math.round(target.getY());
+        int w = bar==null ? target.getWidth() : projectedW;
+        int h = bar==null ? target.getHeight() : projectedH;
+        int left = bar==null ? Math.round(target.getX()) : projectedX;
+        int top = bar==null ? Math.round(target.getY()) : projectedY;
+        ViewGroup limit = bar==null ? owner : bar;
         float density = target.getResources().getDisplayMetrics().density;
         float ratio = Math.min(density, Math.min(w / designWidth, h / designHeight));
-        if (left < 0 || top < 0 || left + w > owner.getWidth() || top + h > owner.getHeight()
+        if (left < 0 || top < 0 || left + w > limit.getWidth() || top + h > limit.getHeight()
                 || ratio < .65f * density || w > 1024 || h > 512 || w * h > 160000) {
             close();
             return;
         }
-        if (target instanceof ImageView) { left = 0; top = 0; }
-        if (surface == null || !Objects.equals(key, state) || w != width || h != height || scale != ratio) {
+        View destination = bar!=null ? bar : target instanceof ImageView ? target : owner;
+        if (destination == target) { left = 0; top = 0; }
+        if (surface == null || destination != layer || !Objects.equals(key, state) || w != width || h != height || scale != ratio) {
             Bitmap pixels = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas frame = new Canvas(pixels);
             frame.translate((w - designWidth * ratio) / 2, (h - designHeight * ratio) / 2);
@@ -93,7 +103,7 @@ final class OverlaySlot implements AutoCloseable {
             if (surface != null) layer.getOverlay().remove(surface);
             parent = owner;
             source = target;
-            layer = target instanceof ImageView ? target : owner;
+            layer = destination;
             surface = next;
             layer.getOverlay().add(surface);
             if (source instanceof ImageView image) image.setImageAlpha(0);
@@ -108,6 +118,21 @@ final class OverlaySlot implements AutoCloseable {
         }
         x = left;
         y = top;
+    }
+
+    /** A lower-priority duplicate has no glyph in the new frame. Keep its system semantics. */
+    void omit(View target) {
+        used = true;
+        if (target != source || target.getParent()!=parent) close();
+        if (!(target.getParent() instanceof ViewGroup owner) || !stable(target,owner)) { close(); return; }
+        if (surface!=null) layer.getOverlay().remove(surface);
+        surface=null;
+        state=null;
+        layer=null;
+        parent=owner;
+        source=target;
+        if (source instanceof ImageView image) image.setImageAlpha(0);
+        else source.setTransitionAlpha(0);
     }
 
     @Override public void close() {

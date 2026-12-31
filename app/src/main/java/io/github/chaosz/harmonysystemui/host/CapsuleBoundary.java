@@ -50,6 +50,9 @@ final class CapsuleBoundary {
         return State.READY;
     }
 
+    int start() { return container==null ? 0 : left; }
+    int end() { return container==null ? 0 : right; }
+
     boolean permits(View target) {
         if (container == null) return true;
         for (View v = target; ; ) {

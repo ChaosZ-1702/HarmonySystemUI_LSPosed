@@ -22,6 +22,11 @@ final class BarTint {
     }
 
     int base() { return base; }
+    boolean uniform(View bar) {
+        if (region.isEmpty()) return true;
+        bar.getLocationOnScreen(xy);
+        return region.top<=0 && region.left<=xy[0] && region.right>=xy[0]+bar.getWidth();
+    }
 
     static boolean inside(Rect area, int x, int width) {
         if (area.isEmpty()) return true;

@@ -85,6 +85,12 @@ public final class LabRunner extends Instrumentation {
                 finish(Activity.RESULT_OK,results);
                 return;
             }
+            if ("strip".equals(mode)) {
+                new StripLab(activity,this).run();
+                results.putString("stream","HARMONY_PASS checks="+checks);
+                finish(Activity.RESULT_OK,results);
+                return;
+            }
             if ("templates".equals(mode)) {
                 new TemplateLab(activity,this).run();
                 results.putString("stream","HARMONY_PASS checks="+checks);
@@ -125,6 +131,7 @@ public final class LabRunner extends Instrumentation {
             new FrameworkLab(activity,this).run();
             new StatusLab(activity, this).run();
             new RadioLab(activity, this).run();
+            new StripLab(activity,this).run();
             new ClockLab(activity,this).run();
             new GestureLab(activity, this).run();
             new DeckLab(activity, this).run();

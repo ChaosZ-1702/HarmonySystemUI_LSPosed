@@ -94,7 +94,44 @@ public final class StatusTest {
             expect(p.first(Slot.PRIVACY).visible(), "privacy survives");
     }
 
+    static void hostRails() {
+        Signal cellular=new Signal(new Sim(5,Radio.G5,false,Flow.BOTH,false),
+                new Sim(1,Radio.G4P,true,Flow.NONE,false),false,false,false);
+        var labels=List.of(Mark.HD,Mark.VOLTE_PLUS,Mark.BLUETOOTH,Mark.PAIRED,Mark.NFC);
+        int runs=0;
+        for (boolean rtl:new boolean[]{false,true})
+        for (float d:new float[]{1,2.625f,3.5f,4.25f})
+        for (float width:new float[]{320,352,412,560})
+        for (float carrier:new float[]{0,34,160})
+        for (int step:new int[]{14,16,22})
+        for (int ceiling:new int[]{0,1,4,8})
+        for (int notices:new int[]{0,1,2,5,12})
+        for (int shift:new int[]{0,36,64}) {
+            Frame f=new Frame(width,38,d,0,0,width/2-10,width/2+10,rtl,false,false);
+            var fixed=new ArrayList<Fixed>();
+            fixed.add(new Fixed(Slot.PRIVACY,rtl?18:width-28,rtl?28:width-18));
+            float from=width/2+26+shift;
+            fixed.add(new Fixed(Slot.MARK,rtl?width-from-12:from,rtl?width-from:from+12));
+            Content c=new Content(46,carrier,0,notices,false,labels,cellular,
+                    new Wifi(3,7,true,Flow.IN,false,false),new Battery(9,Charge.NONE,true,Label.INSIDE));
+            Rails rails=new Rails(fixed,rtl?width/2+12:76,rtl?width-76:width/2-12,step,ceiling);
+            Plan p=layout(f,c,rails);
+            geometry(f,c,p);
+            expect(p.first(Slot.PRIVACY).reason()==Why.RESERVED,"physical privacy");
+            expect(p.shown()<=ceiling,"user icon ceiling");
+            for (Box b:p.boxes()) {
+                if (b.slot()==Slot.MARK && (b.index()==Mark.HD.ordinal() || b.index()==Mark.BLUETOOTH.ordinal()))
+                    expect(!b.visible() && b.reason()==Why.POLICY,"consolidated duplicate");
+                if (b.visible() && (b.slot()==Slot.APP || b.slot()==Slot.MORE))
+                    expect(b.x()>=rails.appLeft()-.001f && b.end()<=rails.appRight()+.001f,"physical app lane");
+            }
+            runs++;
+        }
+        System.out.println("Status host rails OK "+runs+" layouts");
+    }
+
     public static void main(String[] args) throws Exception {
+        hostRails();
         signals();
         battery();
         StringBuilder table = new StringBuilder("case\tmode\tslot\tindex\tx_px\ty_px\tw_px\th_px\treason\tstate\n");
