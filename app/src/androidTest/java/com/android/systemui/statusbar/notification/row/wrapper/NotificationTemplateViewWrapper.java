@@ -8,5 +8,6 @@ import android.widget.TextView;
 public class NotificationTemplateViewWrapper {
     public View mView, mRow;
     public TextView mTitle, mHnTitle, mText;
-    public ImageView mRightIcon;
+    public ImageView mRightIcon, mImageView;
+    public View mProgressBar, mTime, mAppNameText;
 }

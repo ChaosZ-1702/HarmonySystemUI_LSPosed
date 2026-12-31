@@ -199,6 +199,14 @@ public final class StatusRules {
             return free - (float) Math.floor(6 * density) / density;
         }
 
+        /** Stable single line, HBN 14 to 12 fp. Never expand past the measured usable slot. */
+        public static float scale(float text, float used, float line, float width, float height, float density) {
+            if (!Float.isFinite(text+used+line+width+height+density) || density<=0 || line<=0
+                    || used<=0 || text<10*density || text>18*density || width<=0 || height<=0) return 1;
+            float target=Math.min(TEXT*density/text,Math.min(width/used,height/line));
+            return target*text<MIN_TEXT*density || Math.abs(target-1)<.015f ? 1 : Math.min(target,1.2f);
+        }
+
         public static float circlePadding(float holeRadius) { return HEIGHT / 2f - holeRadius; }
 
         public static boolean overlap(float iconStart, float edge, boolean exists, boolean middle,

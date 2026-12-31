@@ -43,7 +43,11 @@ public final class ModuleEntry extends XposedModule {
 
         for (Surface surface : Surface.values()) {
             try {
-                Method attach = declared(loader, surface.host, "onAttachedToWindow", View.class);
+                // This specific variant has no attachment override. attach() deduplicates relayouts.
+                Method attach = surface==Surface.DYNAMIC_CAPSULE
+                        ? declared(loader,surface.host,"onLayout",View.class,boolean.class,
+                                int.class,int.class,int.class,int.class)
+                        : declared(loader, surface.host, "onAttachedToWindow", View.class);
                 after(attach, chain -> runtime.attach(surface, (View) chain.getThisObject()));
             } catch (Throwable error) {
                 runtime.unavailable(surface.part, error);

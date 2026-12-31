@@ -10,13 +10,16 @@ enum Surface {
     MEDIA(Part.CONTROL, "media.HnControlCenterMediaView"),
     SLIDER(Part.CONTROL, "settings.brightness.HnCentralSliderView"),
     LIST(Part.NOTICE, "statusbar.notification.stack.NotificationStackScrollLayout"),
-    ROW(Part.NOTICE, "statusbar.notification.row.ExpandableNotificationRow");
+    ROW(Part.NOTICE, "statusbar.notification.row.ExpandableNotificationRow"),
+    LIVE_CARD(Part.NOTICE, LiveCard.TYPE),
+    STATUS_CAPSULE(Part.NOTICE, LiveCapsule.COLOR),
+    DYNAMIC_CAPSULE(Part.NOTICE, LiveCapsule.LIVE);
 
     final Part part;
     final String host;
 
     Surface(Part part, String host) {
         this.part = part;
-        this.host = "com.android.systemui." + host;
+        this.host = host.startsWith("com.") ? host : "com.android.systemui." + host;
     }
 }

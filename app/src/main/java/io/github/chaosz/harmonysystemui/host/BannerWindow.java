@@ -45,20 +45,27 @@ final class BannerWindow {
         return () -> active=prior;
     }
 
-    static boolean ordinary(View row) {
+    /** A display-only gate. Calls and promoted updates never enter the swipe override below. */
+    static StatusBarNotification displayed(View row) {
         if (!is(row,ROW) || !row.isAttachedToWindow() || !row.isShown() || row.hasFocus()
                 || row.getDisplay()==null || row.getDisplay().getDisplayId()!=0
                 || !flag(row,"mIsHeadsUp") || flag(row,"mOnKeyguard") || flag(row,"mShowingPublic")
                 || flag(row,"mHideSensitiveForIntrinsicHeight") || flag(row,"mRemoved")
                 || yes(row,"isDismissed") || yes(row,"areGutsExposed") || yes(row,"isHeadsUpAnimatingAway")
                 || yes(row,"isHeadsUpTransitionRunning") || yes(row,"isBundle")
-                || !yes(row,"isPinned") || !yes(row,"isOnlyHeadsUp")) return false;
+                || !yes(row,"isPinned") || !yes(row,"isOnlyHeadsUp")) return null;
         Object entry=get(row,"mEntry");
         if (!is(entry,PREFIX+"collection.HnNotificationEntry") || get(entry,"row")!=row
                 || flag(entry,"mRemoteEditImeVisible") || flag(entry,"mIsDynamicCard")
-                || yes(entry,"isCanceled") || yes(row,"shouldShowPublic")) return false;
-        if (!(get(entry,"mSbn") instanceof StatusBarNotification sbn) || sbn.isOngoing()
-                || !Process.myUserHandle().equals(sbn.getUser())) return false;
+                || yes(entry,"isCanceled") || yes(row,"shouldShowPublic")) return null;
+        if (!(get(entry,"mSbn") instanceof StatusBarNotification sbn)
+                || !Process.myUserHandle().equals(sbn.getUser()) || sbn.getNotification()==null) return null;
+        return sbn;
+    }
+
+    static boolean ordinary(View row) {
+        StatusBarNotification sbn=displayed(row);
+        if (sbn==null || sbn.isOngoing()) return false;
         Notification n=sbn.getNotification();
         return n!=null && n.fullScreenIntent==null && !Notification.CATEGORY_CALL.equals(n.category)
                 && !Notification.CATEGORY_ALARM.equals(n.category) && !Notification.CATEGORY_TRANSPORT.equals(n.category)

@@ -22,6 +22,10 @@ BAR = SYS + 'statusbar.'
 PHONE = BAR + 'phone.'
 PIPE = BAR + 'pipeline.'
 MOBILE = PIPE + 'mobile.ui.'
+DYNAMIC = 'com.hihonor.systemui.dynamicserver.'
+DC_VIEW = DYNAMIC + 'view.'
+STATUS_PILL = DC_VIEW + 'statuscapsule.HnStatusCapsule'
+LIVE_PILL = DC_VIEW + 'dynamiccapsule.Hn'
 NC = BAR + 'notification.'
 ROWS = NC + 'row.'
 COL = NC + 'collection.'
@@ -187,6 +191,26 @@ SPEC = {
         NC+'HwHeadsUpTouchHelperImpl': f"""
             !setHandleFling({TOUCH}F)V !isCollapseGesture()Z
             mIsTouchOnHeadsUp mWasTriggerTransition mPickedChild mEvent""",
+        DC_VIEW+'DynamicCardView': ATTACH+f"""
+            mIsAnimatingDismiss mIsMenuContainerVisible mIsTouchInContainer mDynamicStatus
+            isKeyguardState$3()Z mDynamicCardRecord mGoogleCardLayout getCardContentView(){VIEW}
+            mRemoteView mIsHeadsUp getRoundableState(){obj(NC+'RoundableState')} setMaxRadius(F)V""",
+        DC_VIEW+'HnGoogleCardLayout': '',
+        DYNAMIC+'record.NotificationDynamicCardRecord': 'dynamicCardView is2x2Card mCustomLockScreenInteraction sbn userId',
+        STATUS_PILL: ATTACH+"""
+            mUserId mIsControlCapsule mPatternId mEndTextChangeAnimDoing mStartCapsuleTextView mEndCapsuleTextView
+            mChronometer mAlphaAnimator mTranslationAnimator mShowAnimSet mDisappearAnimSet mDismissAnimSet""",
+        STATUS_PILL+'TextView': 'mCurrentTextView',
+        STATUS_PILL+'Set': """
+            mIsCapsuleHidedByUser mCurrentShowCapsule mWidthChangeAnimator mExpandCapsuleAnimatorSet
+            mCollapseCapsuleAnimatorSet mCapsuleAndStackScaleAnimator""",
+        LIVE_PILL+'DynamicCapsuleLayout': """
+            !onLayout(ZIIII)V mUserId mIsControlCapsule mIsFull mIsEmpty mIsChargeCapsule mIsChargeNewCapsule
+            mLeftTextChangeAnimator mRightTextChangeAnimator mCapsuleType mLeftTextView mRightTextView mRightClock""",
+        LIVE_PILL+'DynamicCapsuleSetLayout': """
+            mIsCapsuleHidedByUser mIsCapsuleInHidingStateByUser mIsCapsuleStretchAnim mIsAppToCapsule
+            getCurrentShowCapsule()"""+obj(LIVE_PILL+'DynamicCapsuleLayout'),
+        LIVE_PILL+'CapsuleClockLayout': 'mIsMmssFormat mClockMmss mClockHhmmss',
         COL+'HnNotificationEntry': 'mIsDynamicCard mIsCustomViewNotif mIsForceReinflate',
         STACK+'NotificationStackScrollLayout': ATTACH+' mClearAllInProgress onKeyguard()Z',
         STACK+'SectionHeaderView': 'mLabelView mExpandView',
@@ -211,12 +235,20 @@ SPEC = {
             mClipTopAmount mTopOverlap mBottomOverlap mActualWidth mActualHeight mTopRadius mBottomRadius""",
         ROWS+'NotificationContentView': f"""
             getMinHeight(Z)I mContainingNotification mNotificationEntry mUserExpanding mAnimationStartVisibleType
-            mExpandedRemoteInput mHeadsUpRemoteInput mVisibleType mShownWrapper mContractedChild mExpandedChild
+            mExpandedRemoteInput mHeadsUpRemoteInput mVisibleType mShownWrapper mContractedChild mExpandedChild mHeadsUpChild
             getVisibleWrapper(){obj(ROWS+'wrapper.NotificationViewWrapper')}""",
-        ROWS+'wrapper.NotificationTemplateViewWrapper': 'mRow mView mTitle mHnTitle mText mRightIcon',
+        ROWS+'wrapper.NotificationTemplateViewWrapper': 'mRow mView mTitle mHnTitle mText mRightIcon mTime mAppNameText mProgressBar',
+        ROWS+'wrapper.NotificationCallTemplateViewWrapper': 'callLayout',
+        ROWS+'wrapper.NotificationMediaTemplateViewWrapper': 'mActions',
+        ROWS+'wrapper.NotificationMessagingTemplateViewWrapper': 'mTitle mTitleInHeader mMessagingLinearLayout',
+        ROWS+'wrapper.NotificationConversationTemplateViewWrapper': 'conversationTitleView messagingLinearLayout',
+        ROWS+'wrapper.NotificationCompactHeadsUpTemplateViewWrapper': '',
+        ROWS+'wrapper.NotificationCompactMessagingTemplateViewWrapper': 'titleView headerTextSecondary subText',
+        ROWS+'wrapper.HnGroupExpandAndTimeWrapper': 'mRow mView',
+        ROWS+'wrapper.NotificationHeaderViewWrapper': 'mRow mView mAppNameText mHeaderText mTimeView',
         ROWS+'wrapper.NotificationBigTextTemplateViewWrapper': 'mBigtext',
         ROWS+'wrapper.NotificationProgressTemplateViewWrapper': '',
-        ROWS+'wrapper.NotificationBigPictureTemplateViewWrapper': '',
+        ROWS+'wrapper.NotificationBigPictureTemplateViewWrapper': 'mImageView',
         NC+'RoundableState': 'maxRadius',
         COL+'NotificationEntry': 'mSbn mRanking row mRemoteEditImeVisible mDismissState isSeenInShade isCanceled()Z',
         COL+'GroupEntry': 'mSummary mUnmodifiableChildren',
@@ -231,9 +263,10 @@ SPEC = {
         COL+'coordinator.PreparationCoordinator$3': 'invalidateList('+STR+')V',
         STACK+'NotificationChildrenContainer': """
             !getMaxAllowedVisibleChildren(Z)I !getMaxAllowedVisibleChildren()I !getMaxContentHeight()I
-            !getTopPaddingByState()I mGroupHeader mCollapsedHeaderMargin""",
+            !getTopPaddingByState()I mGroupHeader mCurrentHeader mGroupHeaderWrapper mCollapsedHeaderMargin""",
         STACK+'HnNotificationChildrenContainer': """
             !onMeasure(II)V !onLayout(ZIIII)V mChildrenExpanded mIsMinimized mUserLocked isBundle()Z
+            hnGroupCollapsedIcons hnGroupExpandAndTime hnGroupExpandAndTimeWrapper
             showingAsLowPriority()Z mContainingNotification mAttachedChildren mUntruncatedChildCount mRealHeight
             mDividers mDividerHeight mHnDividerHeight mNotificationLeftPadding mNotificationRightPadding""",
         UIKIT+'hnswipelayout.widget.HnSwipeLayout': '!processHandRelease(FFZ)V !expandEmptyBottomViewSurface()V',

@@ -10,7 +10,9 @@ import com.android.systemui.statusbar.notification.row.HnExpandableNotificationR
 public class HnNotificationChildrenContainer extends NotificationChildrenContainer {
     public HnExpandableNotificationRow mContainingNotification;
     public final ArrayList<View> mAttachedChildren = new ArrayList<>(), mDividers = new ArrayList<>();
-    public View mGroupHeader;
+    public View mGroupHeader, mCurrentHeader;
+    public Object mGroupHeaderWrapper, hnGroupExpandAndTimeWrapper;
+    public View hnGroupCollapsedIcons, hnGroupExpandAndTime;
     public int mCollapsedHeaderMargin;
     public boolean mChildrenExpanded, mIsMinimized, mUserLocked, bundle;
     public int mRealHeight, mUntruncatedChildCount, mDividerHeight=5, mHnDividerHeight=2;
@@ -36,6 +38,8 @@ public class HnNotificationChildrenContainer extends NotificationChildrenContain
     @Override protected void onMeasure(int w,int h) {
         mRealHeight = mCollapsedHeaderMargin;
         if (mGroupHeader != null) mGroupHeader.measure(w,MeasureSpec.makeMeasureSpec(mCollapsedHeaderMargin,MeasureSpec.EXACTLY));
+        if (hnGroupExpandAndTime!=null)
+            hnGroupExpandAndTime.measure(w,MeasureSpec.makeMeasureSpec(mCollapsedHeaderMargin,MeasureSpec.EXACTLY));
         for (int i=0;i<Math.min(mAttachedChildren.size(),8);i++) {
             View v = mAttachedChildren.get(i);
             v.measure(w,MeasureSpec.makeMeasureSpec(60,MeasureSpec.EXACTLY));
@@ -51,6 +55,7 @@ public class HnNotificationChildrenContainer extends NotificationChildrenContain
             mDividers.get(i).layout(8,0,r-l-11,2);
         }
         if (mGroupHeader != null) mGroupHeader.layout(0,0,r-l,mCollapsedHeaderMargin);
+        if (hnGroupExpandAndTime!=null) hnGroupExpandAndTime.layout(0,0,r-l,mCollapsedHeaderMargin);
         if (extraLayout != null) extraLayout.run();
     }
 }

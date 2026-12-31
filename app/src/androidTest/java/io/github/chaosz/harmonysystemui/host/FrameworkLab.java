@@ -145,7 +145,7 @@ final class FrameworkLab {
         lab.check(hooks.isEmpty(),"wrong build rejected before installing");
         var unsupported = new HostRuntime(entry, STAMP);
         entry.install(getClass().getClassLoader(),unsupported);
-        lab.check(hooks.size()==57 && log.isEmpty(),"complete test contract "+hooks.size()+" "+log);
+        lab.check(hooks.size()==60 && log.isEmpty(),"complete test contract "+hooks.size()+" "+log);
         lab.ui(() -> {
             var root = phone = new com.android.systemui.statusbar.phone.HwPhoneStatusBarView(activity);
             time = new com.android.systemui.time.HwStatusBarClock(activity);
@@ -172,7 +172,7 @@ final class FrameworkLab {
 
     private void load() {
         entry.install(getClass().getClassLoader(),runtime);
-        lab.check(hooks.size()==57 && log.isEmpty(),"all signatures installed");
+        lab.check(hooks.size()==60 && log.isEmpty(),"all signatures installed");
         // Direct unit exercise of the post-verification stage on our own process. The public entry
         // and SystemUI APK verification are deliberately still false on this guest.
         lab.ui(() -> {
@@ -405,6 +405,7 @@ final class FrameworkLab {
         lab.ui(() -> attempt(new HeadsUpTouchHelper(),helper,-5,MotionEvent.ACTION_UP,true,true));
         configure(settings,STAMP,revision,Part.PULL,Part.STATUS,Part.NOTICE);
         await(() -> runtime.allows(Part.NOTICE),"banner test enabled");
+        new LiveLab(activity,lab).framework(this);
         lab.ui(() -> {
             var row=helper.mPickedChild;
             boolean immersive=!row.getRootWindowInsets().isVisible(android.view.WindowInsets.Type.statusBars());
@@ -534,7 +535,7 @@ final class FrameworkLab {
                     return super.loadClass(name,resolve);
                 }
             },missing);
-            lab.check(hooks.size()==56 && log.contains("signature-CONTROL ClassNotFoundException"),
+            lab.check(hooks.size()==59 && log.contains("signature-CONTROL ClassNotFoundException"),
                     "missing one signature fences one component");
         } finally { missing.retire(); }
     }

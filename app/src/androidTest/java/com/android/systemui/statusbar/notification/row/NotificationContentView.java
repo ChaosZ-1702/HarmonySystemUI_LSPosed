@@ -10,7 +10,7 @@ public final class NotificationContentView extends FrameLayout {
     public boolean mUserExpanding;
     public Object mContainingNotification, mNotificationEntry, mExpandedRemoteInput, mHeadsUpRemoteInput;
     public Object mShownWrapper, current;
-    public View mContractedChild, mExpandedChild;
+    public View mContractedChild, mExpandedChild, mHeadsUpChild;
 
     public NotificationContentView(Context c) { super(c); }
     public Object getVisibleWrapper() { return current; }

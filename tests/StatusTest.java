@@ -130,7 +130,29 @@ public final class StatusTest {
         System.out.println("Status host rails OK "+runs+" layouts");
     }
 
+    static void liveType() {
+        expect(Capsule.scale(16,80,20,90,22,1)==.875f,"14 fp with room");
+        expect(Capsule.scale(16,80,20,60,22,1)==.75f,"12 fp at limit");
+        expect(Capsule.scale(16,80,20,59,22,1)==1,"give back undersized slot");
+        expect(Capsule.scale(14,80,20,90,18,1)==.9f,"height competes with width");
+        for (float bad : new float[]{0,-1,Float.NaN,Float.NEGATIVE_INFINITY,Float.POSITIVE_INFINITY}) {
+            expect(Capsule.scale(bad,80,20,90,22,1)==1,"invalid size");
+            expect(Capsule.scale(16,bad,20,90,22,1)==1,"invalid layout");
+            expect(Capsule.scale(16,80,bad,90,22,1)==1,"invalid height");
+            expect(Capsule.scale(16,80,20,90,22,bad)==1,"invalid units");
+        }
+        for (float fp : new float[]{1,1.25f,2.625f,3.5f,4.5f})
+        for (int size=9;size<=20;size++)
+        for (int slot=1;slot<=160;slot++)
+        for (int high : new int[]{14,18,22,28}) {
+            float k=Capsule.scale(size*fp,80*fp,20*fp,slot*fp,high*fp,fp);
+            if (k!=1) expect(size*k>=11.9999f && size*k<=14.0001f && k<=1.2f
+                    && 80*k<=slot+.001f && 20*k<=high+.001f,"live type fits on both axes");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        liveType();
         hostRails();
         signals();
         battery();

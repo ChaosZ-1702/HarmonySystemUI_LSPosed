@@ -23,7 +23,7 @@ final class NoticeRow implements Binding {
     private static final Class<?>[] FLOAT = {float.class};
     private final View row;
     private Style lease;
-    private boolean banner, child;
+    private boolean banner, child, contentOnly;
     private int radius;
     private Object decoration;
     private NoticeSurface surface;
@@ -94,16 +94,17 @@ final class NoticeRow implements Binding {
             return;
         }
         boolean heads = yes(row,"isHeadsUpState");
-        if (heads ? !BannerWindow.ordinary(row)
+        if (heads ? BannerWindow.displayed(row)==null
                 : current(row)==null || yes(get(row,"mEntry"),"isCanceled")) {
             close();
             return;
         }
+        boolean special = heads && !BannerWindow.ordinary(row);
         boolean grouped = yes(row,"isChildInGroup");
         Object bg = get(row,"mBackgroundNormal");
         boolean landscape = row.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         int px=Ui.dp(row.getContext(),heads ? BannerRules.radius(landscape) : Notices.RADIUS);
-        if (lease != null && banner == heads && child == grouped && decoration == bg && px == radius) {
+        if (lease != null && contentOnly==special && banner == heads && child == grouped && decoration == bg && px == radius) {
             if (surface != null) surface.update();
             if (template != null) template.update();
             return;
@@ -114,6 +115,11 @@ final class NoticeRow implements Binding {
         child = grouped;
         radius = px;
         lease = new Style();
+        contentOnly = special;
+        template = new NoticeTemplate(row);
+        lease.restore(template::close);
+        template.update();
+        if (contentOnly) return;
         Object rounding = call(row,"getRoundableState");
         float original = decimal(rounding,"maxRadius");
         float target = px;
@@ -128,9 +134,6 @@ final class NoticeRow implements Binding {
         surface = NoticeSurface.bind(lease,bg,heads);
         if (surface != null) surface.update();
         if (heads) return;
-        template = new NoticeTemplate(row);
-        lease.restore(template::close);
-        template.update();
         // Leave the native shadow, ripple and blur drawable intact.
         Object swipe = get(row,"mSwipeLayout");
         if (is(swipe, SWIPE_ROW)) {

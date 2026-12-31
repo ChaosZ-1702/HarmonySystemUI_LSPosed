@@ -97,6 +97,13 @@ public final class LabRunner extends Instrumentation {
                 finish(Activity.RESULT_OK,results);
                 return;
             }
+            if ("rich".equals(mode)) {
+                new RichNoticeLab(activity,this).run();
+                new LiveLab(activity,this).run();
+                results.putString("stream","HARMONY_PASS checks="+checks);
+                finish(Activity.RESULT_OK,results);
+                return;
+            }
             if ("templates".equals(mode)) {
                 new TemplateLab(activity,this).run();
                 results.putString("stream","HARMONY_PASS checks="+checks);
@@ -157,6 +164,8 @@ public final class LabRunner extends Instrumentation {
             new BannerLab(activity,this).run();
             ui(() -> RankLab.run(activity,this));
             new TemplateLab(activity,this).run();
+            new RichNoticeLab(activity,this).run();
+            new LiveLab(activity,this).run();
             new RemoteLab(activity,this).run();
             ui(activity::finish);
             new SampleLab(this).run();

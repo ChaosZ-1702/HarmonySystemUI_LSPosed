@@ -194,7 +194,7 @@ final class HostRuntime implements Anchor.Owner {
         if (observed.add(surface)) {
             module.diagnostic("attached-" + surface, null);
             // One coarse geometry sample per system container, never a notification or its child.
-            if (surface != Surface.ROW) {
+            if (surface.part != Part.NOTICE || surface == Surface.LIST) {
                 long attached = android.os.SystemClock.uptimeMillis();
                 view.post(() -> {
                     try {

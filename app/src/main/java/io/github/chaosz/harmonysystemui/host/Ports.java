@@ -18,6 +18,8 @@ final class Ports {
             case SLIDER -> new SliderBinding(root);
             case LIST -> new NoticeStack((android.view.ViewGroup) root);
             case ROW -> new NoticeRow(root);
+            case LIVE_CARD -> new LiveCard(root);
+            case STATUS_CAPSULE, DYNAMIC_CAPSULE -> new LiveCapsule(root);
         };
     }
 
