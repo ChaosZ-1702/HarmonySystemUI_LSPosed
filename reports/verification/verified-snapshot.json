@@ -1,0 +1,90 @@
+{
+  "profile": "snapshot",
+  "inputs": {
+    "sha256": "436edcb8009288c321eb23786b84eb62f81980da2f9d63dca8baf56ddb00cd2c",
+    "files": 294
+  },
+  "completed": [
+    {
+      "check": "check_behavior --catalog-only",
+      "elapsedMs": 94
+    },
+    {
+      "check": "test",
+      "elapsedMs": 4437
+    },
+    {
+      "check": "restore --verify --crc",
+      "elapsedMs": 3422
+    },
+    {
+      "check": "host_dex --index",
+      "elapsedMs": 3047
+    },
+    {
+      "check": "check_host",
+      "elapsedMs": 297
+    },
+    {
+      "check": "check_companions",
+      "elapsedMs": 23593
+    },
+    {
+      "check": "reference_replay",
+      "elapsedMs": 500
+    },
+    {
+      "check": "phone_replay",
+      "elapsedMs": 313
+    },
+    {
+      "check": "status_replay",
+      "elapsedMs": 2781
+    },
+    {
+      "check": "clock_replay",
+      "elapsedMs": 1125
+    },
+    {
+      "check": "capsule_replay",
+      "elapsedMs": 1703
+    },
+    {
+      "check": "banner_replay",
+      "elapsedMs": 1141
+    },
+    {
+      "check": "panel_replay",
+      "elapsedMs": 3484
+    },
+    {
+      "check": "control_replay",
+      "elapsedMs": 907
+    },
+    {
+      "check": "tile_replay",
+      "elapsedMs": 2953
+    },
+    {
+      "check": "media_replay",
+      "elapsedMs": 1062
+    },
+    {
+      "check": "slider_replay",
+      "elapsedMs": 2406
+    },
+    {
+      "check": "notice_replay",
+      "elapsedMs": 766
+    },
+    {
+      "check": "effects_replay",
+      "elapsedMs": 594
+    },
+    {
+      "check": "check_behavior",
+      "elapsedMs": 656
+    }
+  ],
+  "passed": true
+}

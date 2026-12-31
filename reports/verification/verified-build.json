@@ -1,0 +1,42 @@
+{
+  "profile": "build",
+  "inputs": {
+    "sha256": "436edcb8009288c321eb23786b84eb62f81980da2f9d63dca8baf56ddb00cd2c",
+    "files": 294
+  },
+  "completed": [
+    {
+      "check": "check_behavior --catalog-only",
+      "elapsedMs": 125
+    },
+    {
+      "check": "test",
+      "elapsedMs": 4625
+    },
+    {
+      "check": "build --offline",
+      "elapsedMs": 7063
+    },
+    {
+      "check": "build --offline --samples",
+      "elapsedMs": 3422
+    },
+    {
+      "check": "symbols",
+      "elapsedMs": 375
+    },
+    {
+      "check": "toggle_symbols",
+      "elapsedMs": 1547
+    },
+    {
+      "check": "build --offline --local-symbols",
+      "elapsedMs": 8469
+    },
+    {
+      "check": "audit_apk",
+      "elapsedMs": 875
+    }
+  ],
+  "passed": true
+}

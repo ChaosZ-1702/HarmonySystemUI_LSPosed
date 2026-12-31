@@ -1,0 +1,32 @@
+{
+  "samples": {
+    "file": "samples-debug.apk",
+    "sha256": "829bc81779a32adab6bca46c428aad0ff7711ab76feeaf966db3f2ed7cfc01d6",
+    "bytes": 104313,
+    "signerSha256": "4c15a115df41388975bcaa4c172b0d59150ba0f314c0984af89f77a55ea375d5",
+    "aligned": true,
+    "package": "io.github.chaosz.harmonysystemui.samples",
+    "version": "0.1.0",
+    "minSdk": 33,
+    "targetSdk": 37,
+    "permissions": [
+      "android.permission.POST_NOTIFICATIONS"
+    ],
+    "queries": [],
+    "exported": [
+      "io.github.chaosz.harmonysystemui.samples.SamplesActivity"
+    ],
+    "debuggable": true,
+    "backup": false,
+    "dex": {
+      "classes.dex": "8e04be2c763155f35dc52c88cf51c6be1241884cdd2ac834461392512008568a",
+      "classes2.dex": "34405179e338f77524087d7574b9142ce995a7625d48fe18b4d2eea27e750721",
+      "classes3.dex": "05453f4cce44a69fab5c642e492891a5c4cadcf9e6861c5b4f99d87202cbe256"
+    },
+    "classes": 312,
+    "toolGenerated": 277,
+    "assets": {},
+    "scope": [],
+    "moduleApi": null
+  }
+}

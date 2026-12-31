@@ -1,0 +1,11 @@
+{
+  "avd": "HarmonyLab",
+  "sdk": "37",
+  "mode": "standard",
+  "sha256": {
+    "HarmonySystemUI-debug.apk": "de26734ccd422bf5962b653fafca8ba2f7f6b2b49e0bb6138e2053b928e8c541",
+    "HarmonySystemUI-instrumentation.apk": "ef1ec3e56bc0812d424bac94de4f956a653ef235218cdb051704f70a3ab0499a"
+  },
+  "installedPairVerified": true,
+  "result": "INSTRUMENTATION_RESULT: stream=HARMONY_PASS checks=3554 roll=adapted\nINSTRUMENTATION_CODE: -1"
+}

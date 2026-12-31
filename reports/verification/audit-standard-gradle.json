@@ -1,0 +1,39 @@
+{
+  "standard": {
+    "file": "app-debug.apk",
+    "sha256": "183bc27737b311bd5ff86f3b0e1b54a27719ce1693ab93f4e725d920bff3c654",
+    "bytes": 826263,
+    "signerSha256": "4c15a115df41388975bcaa4c172b0d59150ba0f314c0984af89f77a55ea375d5",
+    "aligned": true,
+    "package": "io.github.chaosz.harmonysystemui",
+    "version": "0.1.0",
+    "minSdk": 33,
+    "targetSdk": 37,
+    "permissions": [],
+    "queries": [
+      "com.android.systemui"
+    ],
+    "exported": [
+      "io.github.chaosz.harmonysystemui.SettingsActivity",
+      "io.github.libxposed.service.XposedProvider"
+    ],
+    "debuggable": true,
+    "backup": false,
+    "dex": {
+      "classes.dex": "a3d4b6de37c7e3816a464c439bfeacd2935d42fce1fbaf58759b097bbdea6b86",
+      "classes2.dex": "fb8b08d35841f23a72a368c550c7dd511ca1e34b3321d4f0877ce1c5090a72d1",
+      "classes3.dex": "214d2745733384993f1e8a19deab2c9437d1b803dc0eb9e7d6318bb42f8fbf5a",
+      "classes4.dex": "52c09ee90954964d6a1888799eb7f7f1b747ca7dd7bd69c29b41c66fee4e5442",
+      "classes5.dex": "3edeb2d706725b256a04f8451cb0553914042b7dbe351b74a05e67b14349c41c",
+      "classes6.dex": "40e9698cb81b6672ad2f7cd71cb9434ec0f7dae26b634dee9f394200670244aa",
+      "classes7.dex": "05453f4cce44a69fab5c642e492891a5c4cadcf9e6861c5b4f99d87202cbe256"
+    },
+    "classes": 885,
+    "toolGenerated": 277,
+    "assets": {},
+    "scope": [
+      "com.android.systemui"
+    ],
+    "moduleApi": [101,102]
+  }
+}
