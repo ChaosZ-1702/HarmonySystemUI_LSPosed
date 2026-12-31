@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import acceptance
+import build
+from lab import Emulator
 import device_check as dc
 from matrix import CASES, asdict, expected
 
@@ -23,6 +25,16 @@ def fixture():
 
 
 class HandoffTest(unittest.TestCase):
+    def test_sdk_checkout_path(self):
+        root = build.ROOT / '模拟交接 with spaces'
+        tool = build.ROOT / 'sdk' / 'aapt2'
+        outside = build.ROOT / 'outside.apk'
+        with patch.object(build, 'ROOT', root), patch.object(build, 'run') as submit:
+            build.sdk_run(tool, 'compile', '--dir', root / 'app/src/main/res', '-o',
+                          root / 'work/out.zip', outside, stdout=-1)
+            submit.assert_called_once_with(tool, 'compile', '--dir', Path('app/src/main/res'), '-o',
+                                           Path('work/out.zip'), outside, cwd=root, stdout=-1)
+
     def test_supported(self):
         doc = dc.inspect(fixture().__getitem__)
         self.assertTrue(doc['matches'])
@@ -100,8 +112,26 @@ class EvidenceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             acceptance.check_matrix(doc)
 
+    def test_installed_identity(self):
+        path = '/data/app/~~test/foo/base.apk'
+        guest = object.__new__(Emulator)
+        fixture = Path(__file__)
+        guest.pair = {'test': fixture}
+        guest.hashes = guest.files()
+        sha = guest.hashes[fixture.name]
+        with patch.object(guest, 'shell', side_effect=['package:' + path, sha + '  ' + path]):
+            self.assertEqual(guest.confirm(), guest.hashes)
+        for output in (['package:' + path, '0'*64 + '  ' + path],
+                       ['package:/data/app/../../etc/base.apk'], ['package:' + path + ';id'],
+                       ['package:' + path + '\npackage:' + path]):
+            with patch.object(guest, 'shell', side_effect=output), self.assertRaises(RuntimeError):
+                guest.confirm()
+        guest.hashes = {fixture.name: '0'*64}
+        with self.assertRaises(RuntimeError):
+            guest.confirm()
+
     def test_wrong_build_and_failed_run(self):
-        bad = dict(avd='HarmonyLab', sdk='37', mode='clock', sha256={'test': '0'*64, 'app': '1'*64})
+        bad = dict(avd='HarmonyLab', sdk='37', mode='clock', installedPairVerified=True, sha256={'test': '0'*64, 'app': '1'*64})
         with self.assertRaises(ValueError):
             acceptance.check_lab(bad, 'clock', {'file': 'app', 'sha256': '2'*64}, 'test')
         with self.assertRaises(ValueError):

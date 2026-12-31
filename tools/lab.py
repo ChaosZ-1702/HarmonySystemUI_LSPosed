@@ -6,7 +6,7 @@ import re
 import subprocess
 import zipfile
 from build import (PACKAGE, SAMPLE_PACKAGE, SAMPLE_APK, ROOT, OUT, exe, sdk_tools, java_home,
-                   run, compile_java, add_file, sign)
+                   run, sdk_run, compile_java, add_file, sign)
 
 TEST_PKG = PACKAGE + '.test'
 RUNNER = PACKAGE + '.host.LabRunner'
@@ -23,7 +23,7 @@ def assemble_tests(staging, bt, platform, impl, deps, samples=False):
     <instrumentation android:targetPackage="{package}" android:name="{runner}" />
 </manifest>""", encoding='utf-8')
     pkg = staging / 'lab-unsigned.apk'
-    run(exe(bt, 'aapt2'), 'link', '-I', platform, '--manifest', xml,
+    sdk_run(exe(bt, 'aapt2'), 'link', '-I', platform, '--manifest', xml,
         '--min-sdk-version', '33', '--target-sdk-version', '37', '-o', pkg)
     out = staging / 'lab-classes'
     sources = list((ROOT / ('samples' if samples else 'app') / 'src/androidTest/java').rglob('*.java'))
@@ -41,7 +41,7 @@ def assemble_tests(staging, bt, platform, impl, deps, samples=False):
         for f in sorted(dex.glob('*.dex')):
             add_file(z, f, f.name)
     aligned = staging / 'lab-aligned.apk'
-    run(exe(bt, 'zipalign'), '4', pkg, aligned)
+    sdk_run(exe(bt, 'zipalign'), '4', pkg, aligned)
     sign(aligned, SAMPLE_TEST if samples else TEST_APK, bt)
 
 
@@ -61,30 +61,50 @@ class Emulator:
         print('Emulator:', self.name,flush=True)
 
     def output(self,*args,timeout=120):
-        return subprocess.check_output([*self.adb, *map(str,args)], timeout=timeout).decode('utf-8','replace').strip()
+        result = sdk_run(*self.adb, *args, timeout=timeout, stdout=subprocess.PIPE)
+        return result.stdout.decode('utf-8','replace').strip()
 
     def shell(self,*args):
         return self.output('shell',*args)
 
-    def install(self,local=False):
-        apk = OUT / ('HarmonySystemUI-local.apk' if local else 'HarmonySystemUI-debug.apk')
-        if not all(f.is_file() for f in (apk,TEST_APK)):
-            raise SystemExit('Build both APKs with tools/build.py --tests first')
-        for pkg in (apk, TEST_APK):
-            result = self.output('install','-r','-t',pkg)
+    def install_pair(self, package, app, runner):
+        if self.name != 'HarmonyLab' or self.shell('getprop','ro.build.version.sdk') != '37':
+            raise SystemExit('Use a disposable HarmonyLab API 37 AVD')
+        if not all(path.is_file() for path in (app, runner)):
+            raise SystemExit('Build the matching pair with tools/build.py --tests first')
+        self.pair = {package: app, package + '.test': runner}
+        self.hashes = self.files()
+        for path in self.pair.values():
+            result = self.output('install','-r','-t',path)
             if 'Success' not in result:
                 raise RuntimeError(result)
-            print(result,flush=True)
+        self.confirm()
+
+    def files(self):
+        return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in self.pair.values()}
+
+    def confirm(self):
+        """Tie evidence to the installed app and runner. Do not store shell output or install paths."""
+        if self.files() != self.hashes:
+            raise RuntimeError('Local artifacts changed during the run')
+        for package, path in self.pair.items():
+            location = self.shell('pm', 'path', package)
+            match = re.fullmatch(r'package:(/data/app/[A-Za-z0-9_~+=./-]+/base[.]apk)', location)
+            if not match or '..' in match[1].split('/'):
+                raise RuntimeError('Expected a single installed base APK')
+            result = self.shell('sha256sum', match[1]).split()
+            if result != [self.hashes[path.name], match[1]]:
+                raise RuntimeError('Installed APK differs from the build')
+        return self.hashes
+
+    def install(self,local=False):
+        apk = OUT / ('HarmonySystemUI-local.apk' if local else 'HarmonySystemUI-debug.apk')
+        self.install_pair(PACKAGE, apk, TEST_APK)
         return apk
 
     def samples(self):
         """Only the separate demo sender gets POST_NOTIFICATIONS in the disposable guest."""
-        if self.name != 'HarmonyLab' or not all(a.is_file() for a in (SAMPLE_APK,SAMPLE_TEST)):
-            raise SystemExit('Use the HarmonyLab AVD and build --samples --tests first')
-        for apk in (SAMPLE_APK,SAMPLE_TEST):
-            result=self.output('install','-r','-t',apk)
-            if 'Success' not in result:
-                raise RuntimeError(result)
+        self.install_pair(SAMPLE_PACKAGE, SAMPLE_APK, SAMPLE_TEST)
         permission='android.permission.POST_NOTIFICATIONS'
         was_granted=permission+': granted=true' in self.shell('dumpsys','package',SAMPLE_PACKAGE)
         results = {}
@@ -126,21 +146,19 @@ def main():
     a = p.parse_args()
     if a.samples and a.mode!='standard':
         p.error('The sample runner tests both permission states. Omit --mode.')
-    avd = Emulator(a.serial)
+    avd = Emulator(a.serial,'HarmonyLab')
     if a.samples:
         result = avd.samples()
-        artifacts = (SAMPLE_APK,SAMPLE_TEST)
         name = 'samples'
     else:
-        apk = avd.install(a.local_symbols)
-        artifacts = (apk,TEST_APK)
+        avd.install(a.local_symbols)
         result = avd.instrument(a.mode, timeout=1050 if a.mode=='clock' else 120).replace('\r','')
         print(result)
         name = a.mode+('-local' if a.local_symbols else '-standard')
     report = ROOT/'work/reports'/('lab-'+name+'.json')
     report.parent.mkdir(parents=True,exist_ok=True)
     data = dict(avd=avd.name, sdk=avd.shell('getprop','ro.build.version.sdk'), mode='samples' if a.samples else a.mode,
-                sha256={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in artifacts},
+                sha256=avd.confirm(), installedPairVerified=True,
                 result=result)
     report.write_text(json.dumps(data,indent=2)+'\n',encoding='utf-8',newline='\n')
 

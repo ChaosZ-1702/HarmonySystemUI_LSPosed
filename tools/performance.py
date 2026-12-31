@@ -166,6 +166,8 @@ def main():
         require((sample['glyphs'] > 0) == args.local_symbols, 'Unexpected symbol variant')
         doc['samples'].append(sample)
         print(f"ABBA {i + 1}/{args.runs} {sample['refresh']:.2f} Hz", flush=True)
+    device.confirm()
+    doc['installedPairVerified'] = True
     summary = doc['summary'] = aggregate(doc)
     (report_dir/(name+'.json')).write_text(json.dumps(doc, separators=(',', ':'))+'\n', encoding='utf-8')
     (report_dir/(name+'.tsv')).write_text(table(summary['frames']), encoding='utf-8', newline='\n')

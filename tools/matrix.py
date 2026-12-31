@@ -230,6 +230,8 @@ def main():
     finally:
         display.restore()
         result['restored'] = True
+        device.confirm()
+        result['installedPairVerified'] = True
         name = 'ui-matrix-' + ('local' if args.local_symbols else 'standard')
         if args.case or args.transition:
             name += '-subset'

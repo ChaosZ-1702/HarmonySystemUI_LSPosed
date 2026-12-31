@@ -46,6 +46,23 @@ def run(*args, **kwargs):
     return subprocess.run([str(s) for s in args], check=True, **kwargs)
 
 
+def sdk_run(program, *args, **kwargs):
+    """Pass checkout paths relative to the fixed repository root.
+
+    Some Windows Android tools open files through the local code page and reject a
+    non-ASCII absolute checkout path. Tools run from ROOT even when Ark changed cwd.
+    Preserve paths on other drives and use the Unicode subprocess API for the binary.
+    """
+    def argument(value):
+        if not isinstance(value, Path):
+            return value
+        path = value.absolute()
+        if path.is_relative_to(ROOT):
+            return path.relative_to(ROOT)
+        return path
+    return run(program, *(argument(a) for a in args), cwd=ROOT, **kwargs)
+
+
 def cached_jar(name, offline):
     CACHE.mkdir(exist_ok=True, parents=True)
     jar = CACHE / f'{name}-{VERSION}.jar'
@@ -111,7 +128,7 @@ def sign(archive, apk, sdk_tools):
     run(*signer, 'sign', '--ks', store, '--ks-key-alias', 'androiddebugkey',
         '--ks-pass', 'pass:android', '--v4-signing-enabled', 'false', '--out', ready, archive)
     run(*signer, 'verify', ready)
-    run(exe(sdk_tools, 'zipalign'), '-c', '-P', '16', '4', ready)
+    sdk_run(exe(sdk_tools, 'zipalign'), '-c', '-P', '16', '4', ready)
     ready.replace(apk)
 
 
@@ -121,7 +138,7 @@ def assemble(staging, args):
     deps = {} if args.samples else {n: cached_jar(n, args.offline) for n in DEPS}
     aapt = exe(bt, 'aapt2')
     flat = staging / 'compiled.zip'
-    run(aapt, 'compile', '--dir', app / 'res', '-o', flat)
+    sdk_run(aapt, 'compile', '--dir', app / 'res', '-o', flat)
     manifest = (app / 'AndroidManifest.xml').read_text(encoding='utf-8')
     manifest = manifest.replace('$' + '{applicationId}', package)
     manifest = manifest.replace('<manifest ', f'<manifest package="{package}" ', 1)
@@ -150,7 +167,7 @@ def assemble(staging, args):
         for name in ('status.bin','toggles.bin'):
             shutil.copyfile(assets / name, private / name)
         link.extend(['-A', private])
-    run(*link, flat)
+    sdk_run(*link, flat)
     classes = staging / 'classes'
     sources = list((app / 'java').rglob('*.java')) + list(gen.rglob('*.java'))
     compile_java(staging, sources, [platform, *deps.values()], classes)
@@ -172,7 +189,7 @@ def assemble(staging, args):
             if f.is_file():
                 add_file(z, f, f.relative_to(resources).as_posix())
     aligned = staging / 'aligned.apk'
-    run(exe(bt, 'zipalign'), '-P', '16', '4', archive, aligned)
+    sdk_run(exe(bt, 'zipalign'), '-P', '16', '4', archive, aligned)
     OUT.mkdir(parents=True, exist_ok=True)
     apk = OUT / ('HarmonySystemUI-local.apk' if args.local_symbols else 'HarmonySystemUI-debug.apk')
     if args.samples:

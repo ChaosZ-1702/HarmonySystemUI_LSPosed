@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from build import ROOT, OUT, PACKAGE, SAMPLE_PACKAGE, exe, sdk_tools, java_home
+from build import ROOT, OUT, PACKAGE, SAMPLE_PACKAGE, exe, sdk_tools, java_home, sdk_run
 from host_dex import Dex
 
 ENTRY = PACKAGE + '.host.ModuleEntry'
@@ -38,7 +38,7 @@ def digest(blob):
 
 
 def output(*args):
-    p = subprocess.run([str(x) for x in args], check=True, stdout=subprocess.PIPE, timeout=60)
+    p = sdk_run(*args, stdout=subprocess.PIPE, timeout=60)
     return p.stdout.decode('utf-8', 'replace')
 
 

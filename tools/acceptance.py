@@ -46,6 +46,7 @@ def check_audit(kind, item, gradle):
 def check_lab(item, mode, apk, runner):
     require(item['avd'] == 'HarmonyLab' and item['sdk'] == '37' and item['mode'] == mode,
             'Wrong emulator or mode')
+    require(item['installedPairVerified'] is True, 'Installed APK check missing')
     require(item['sha256'] == {apk['file']: apk['sha256'], runner: item['sha256'][runner]}
             and digest(item['sha256'][runner]), 'Instrumentation pair mismatch')
     return item['result']
@@ -127,6 +128,7 @@ def check(root, apks=None):
         matrix = read('ui-matrix-' + kind)
         perf = read('performance-' + kind)
         for doc in (matrix, perf):
+            require(doc['installedPairVerified'] is True, 'Installed APK check missing')
             require(doc['emulator'] == 'HarmonyLab' and doc['app'] == apk['sha256']
                     and doc['test'] in runners, 'Matrix or measurement from another build')
         check_matrix(matrix)

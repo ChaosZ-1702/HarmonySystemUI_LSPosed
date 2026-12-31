@@ -9,7 +9,7 @@ import csv
 import re
 import subprocess
 from pathlib import Path
-from build import ROOT, WORK, compile_java, exe, java_home, sdk_tools
+from build import ROOT, WORK, compile_java, exe, java_home, sdk_tools, sdk_run
 from check_host import APK, JAVA, read
 from host_dex import dexes
 from host_trace import lines
@@ -54,7 +54,7 @@ def probe():
 
 def references(apk):
     _, bt, _ = sdk_tools()
-    raw = subprocess.check_output([exe(bt, 'aapt2'), 'dump', 'resources', apk]).decode('utf-8', 'replace')
+    raw = sdk_run(exe(bt, 'aapt2'), 'dump', 'resources', apk, stdout=subprocess.PIPE).stdout.decode('utf-8', 'replace')
     check(re.search(r'^\s*resource 0x7f0a0c5b id/qs_icon_tag\b', raw, re.M), 'tag ID')
     entries = dict(re.findall(r'^\s*resource (0x[0-9a-f]+) drawable/(\w+)\s*$', raw, re.M))
     dx = next(dx for name, dx in dexes(apk) if name == 'classes2.dex')

@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
-from build import exe, sdk_tools
+from build import exe, sdk_tools, sdk_run
 from host_dex import ROOT, dexes
 from host_trace import lines
 
@@ -453,7 +453,7 @@ CONFIG = {'hn_display_layout_configuration.xml', 'fonts.xml', 'font_fallback.xml
 
 def dump(aapt2, path, name=None):
     args = [aapt2, 'dump', 'resources', path] if name is None else [aapt2, 'dump', 'xmltree', path, '--file', name]
-    return subprocess.check_output(args).decode('utf-8', 'replace').replace('\r', '')
+    return sdk_run(*args, stdout=subprocess.PIPE).stdout.decode('utf-8', 'replace').replace('\r', '')
 
 
 def resources(aapt2, path, names):

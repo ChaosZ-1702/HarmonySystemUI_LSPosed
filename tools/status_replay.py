@@ -11,7 +11,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
-from build import WORK, compile_java, exe, java_home, sdk_tools
+from build import WORK, compile_java, exe, java_home, sdk_tools, sdk_run
 from check_host import read, APK, JAVA
 from reference_replay import ROOT, SCENE, UNDEFINED, load, method, run, check
 from trace_abc import imports
@@ -27,7 +27,7 @@ def probe(apk):
     compile_java(folder, [core / 'StatusRules.java', core / 'HostIcons.java',
                           ROOT / 'tests/StatusProbe.java'], [], classes)
     _, bt, _ = sdk_tools()
-    raw = subprocess.check_output([exe(bt, 'aapt2'), 'dump', 'resources', apk])
+    raw = sdk_run(exe(bt, 'aapt2'), 'dump', 'resources', apk, stdout=subprocess.PIPE).stdout
     entries = {n: i for i, n in re.findall(r'^\s*resource (0x[0-9a-f]+) drawable/(\w+)\s*$',
                                            raw.decode('utf-8', 'replace'), re.M)}
     data = subprocess.check_output([exe(java_home(), 'java'), '-cp', classes, 'StatusProbe'],
