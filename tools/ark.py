@@ -1,6 +1,6 @@
 from packages import *
 import yaml
-isa=yaml.safe_load(open(ROOT/'tools/isa.yaml'))
+isa=yaml.safe_load((ROOT/'tools/isa.yaml').read_text(encoding='utf-8'))
 prefix={p['name']:p['opcode_idx'] for p in isa['prefixes']}
 ops={}
 for g in isa['groups']:
@@ -30,7 +30,7 @@ def literal(o):
         else:vals.append('?tag'+str(tag));break
         vals.append(str(x))
     return '['+','.join(vals)+']'
-def dis(code,method):
+def dis(code,method,*,targets=False):
     idx=next(t[5] for t in regions if t[0]<=method<t[1])
     _,i=leb(code);_,i=leb(i);size,i=leb(i);_,i=leb(i);end=i+size
     while i<end:
@@ -42,9 +42,14 @@ def dis(code,method):
             bit+=n;i+=bit//8;bit%=8
             if arg=='string_id':x=string(u(idx+4*x))
             elif arg=='literalarray_id':x=literal(u(idx+4*x))
-            elif arg=='method_id':x=string(u(u(idx+4*x)+4))
+            elif arg=='method_id':
+                offset=u(idx+4*x)
+                x=string(u(offset+4))+(f'@{offset:#x}' if targets else '')
             elif n==64:x=struct.unpack_from('<d',b,i-8)[0]
             elif arg.startswith('v'):x='v'+str(x)
+            elif ':i' in arg:
+                if x&(1<<(n-1)):x-=1<<n
+                if targets and name.startswith('j'):x=f'{x:+} -> {at+x:08x}'
             vals.append(str(x))
         yield f'{at:08x} {name} '+ ' '.join(vals)
     assert i==end

@@ -11,3 +11,13 @@ local.properties
 *.keystore
 .idea/
 .gradle/
+/app/build/
+/samples/build/
+/build/
+/.kotlin/
+/delivery/
+*.apk
+*.apk.idsig
+*.iml
+*.hprof
+hs_err_pid*.log
