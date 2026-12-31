@@ -1,0 +1,14 @@
+source	path	reason
+ohos	sys_prod/etc/controlcenter/control_center_toggle_config.json	指定路径不存在；核查 QuickToggleController 缺省分支
+ohos	sys_prod/etc/momentx/momentx_config.json	指定路径不存在
+ohos	sys_prod/etc/multiwindow/apps_hover_status_config.json	指定路径不存在
+ohos	sys_prod/etc/scene_board/particle/dot01.png	产品路径不存在；system/variant/phone/base/etc/scene_board/particle/dot01.png 已入清单
+ohos	sys_prod/etc/security_privacy_center/directory_enabled_app.json	指定路径不存在
+ohos	system/etc/com.ohos.sceneboard/APPTRUNCATE/directory_enabled_app.json	指定路径不存在
+ohos	system/etc/com.ohos.sceneboard/multi_window/apps_hover_status_config.json	指定路径不存在
+honor	vendor/etc/displayconfig/display_layout_configuration.xml	符号链接目标 /odm/etc/devicestate/display_layout_configuration.xml 不存在；hn_display_layout_configuration.xml 已入清单
+ohos	etc/systemui/liveview_config.json	ABC 相对引用；所查镜像系统层未找到，需查缺省和包内资源
+ohos	system/etc/notification_template/assets/js/downloadTemplate.js	external.json 引用；该目录只有 external.json
+ohos	system/etc/abc/arkui/windowmask.abc	原生库引用；指定路径未找到
+ohos	etc/graphic/graphic_render_server_config.xml	原生库相对引用；所查镜像系统层未找到
+ohos	etc/dark_mode_whilelist.json	原生库相对引用（原拼写）；所查镜像系统层未找到

@@ -1,0 +1,5 @@
+fonttools==4.69.1
+pillow==13.0.0
+pyelftools==0.33
+PyYAML==6.0.5
+resvg_py==0.6.0

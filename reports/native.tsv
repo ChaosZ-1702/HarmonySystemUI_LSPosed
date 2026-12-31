@@ -1,0 +1,33 @@
+package	member	arch	abc_module_offset	needed	napi
+SceneBoard.hap	libs/arm64-v8a/libabxconverter.so	EM_AARCH64	0x5f717d	libace_napi.z.so,libhilog_ndk.z.so,libc.so	napi_module_register
+SceneBoard.hap	libs/arm64-v8a/libaestheticengine.so	EM_AARCH64	0x4604a3	libace_napi.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libhilog_ndk.z.so,libimage_effect.so,libpixelmap.so,libimage_source.so,libc.so	napi_module_register
+SceneBoard.hap	libs/arm64-v8a/libaigceffect.so	EM_AARCH64		libace_napi.z.so,libhilog_ndk.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libimage_effect.so,libpixelmap.so,libuv.so,libc.so	napi_module_register
+SceneBoard.hap	libs/arm64-v8a/libc++_shared.so	EM_AARCH64		libc.so	
+SceneBoard.hap	libs/arm64-v8a/libmultimodalinput.so	EM_AARCH64	0x5d0db9	libhilog_ndk.z.so,libace_napi.z.so,libc.so	napi_module_register
+SceneBoard_EngineService.hap	libs/arm64-v8a/libc++_shared.so	EM_AARCH64		libc.so	
+SceneBoard_EngineService.hap	libs/arm64-v8a/libnativerender.so	EM_AARCH64	0xe214	libace_napi.z.so,libhilog_ndk.z.so,libEGL.so,libGLESv3.so,libace_ndk.z.so,libuv.so,libpixelmap_ndk.z.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_Intelligent.hsp	libs/arm64-v8a/libc++_shared.so	EM_AARCH64		libc.so	
+SceneBoard_Intelligent.hsp	libs/arm64-v8a/libflayout.so	EM_AARCH64	0xe8a9e	libace_napi.z.so,libnative_vsync.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_Intelligent.hsp	libs/arm64-v8a/libpaf_logger_2503302.so	EM_AARCH64	0x10e201	libace_napi.z.so,libhilog_ndk.z.so,libz.so,libffrt.z.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libacd.so	EM_AARCH64	0x3f8bad	libace_napi.z.so,libhilog_ndk.z.so,libffrt.z.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libaigceffect.so	EM_AARCH64	0x3db8d2	libace_napi.z.so,libhilog_ndk.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libimage_effect.so,libpixelmap.so,libuv.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libc++_shared.so	EM_AARCH64		libc.so	
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libcammover.so	EM_AARCH64	0x2fe346	libace_napi.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libhilog_ndk.z.so,libimage_effect.so,libpixelmap.so,libimage_source.so,libmindspore_lite_ndk.so,libGLESv2.so,libGLESv3.so,libEGL.so,librawfile.z.so,libace_ndk.z.so,libnative_window.so,libnative_media_codecbase.so,libnative_media_core.so,libnative_media_venc.so,libnative_media_acodec.so,libnative_media_avmuxer.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libdepth.so	EM_AARCH64	0x3f946e	libace_napi.z.so,libpixelmap_ndk.z.so,libhilog_ndk.z.so,libimage_effect.so,libpixelmap.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libgltfdemuxer.so	EM_AARCH64	0x3bd2ef	libdeviceinfo_ndk.z.so,libace_napi.z.so,libnative_media_core.so,libhilog_ndk.z.so,libnative_media_codecbase.so,libnative_media_avsource.so,libnative_media_avdemuxer.so,libnative_media_avmuxer.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libgrsservice.so	EM_AARCH64	0x2faa24	libhilog_ndk.z.so,libnetwork-grs.so,libace_napi.z.so,librawfile.z.so,libuv.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libhdsaestheticengine.so	EM_AARCH64	0x414702	libace_napi.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libhilog_ndk.z.so,libimage_effect.so,libpixelmap.so,libimage_source.so,libnative_display_manager.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libimageexpand.so	EM_AARCH64	0x3f9a6e	libace_napi.z.so,libEGL.so,libGLESv3.so,libhilog_ndk.z.so,libhitrace_ndk.z.so,libimage_ndk.z.so,libimage_effect.so,libimage_source.so,libpixelmap_ndk.z.so,libpixelmap.so,librawfile.z.so,libace_ndk.z.so,libnative_window.so,libffrt.z.so,libuv.so,libpicture.so,libnative_color_space_manager.so,libnative_media_codecbase.so,libnative_media_core.so,libnative_media_venc.so,libnative_media_acodec.so,libnative_media_avmuxer.so,libmindspore_lite_ndk.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libnetwork-grs.so	EM_AARCH64		librcp_c.so,libhilog_ndk.z.so,libdeviceinfo_ndk.z.so,libbundle_ndk.z.so,libc++_shared.so,libc.so	
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libnotestheme.so	EM_AARCH64	0x4232c7	libace_napi.z.so,libhilog_ndk.z.so,libimage_effect.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libpaf_logger_2503302.so	EM_AARCH64	0x2fc8db	libace_napi.z.so,libhilog_ndk.z.so,libz.so,libffrt.z.so,libc++_shared.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libslow_moment.so	EM_AARCH64	0x3bc6d6	libace_napi.z.so,libhilog_ndk.z.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libtheme3d_algo.so	EM_AARCH64	0x3f9627	libace_napi.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libhilog_ndk.z.so,libpixelmap.so,libimage_source.so,libimage_packer.so,libnative_drawing.so,libGLESv3.so,libEGL.so,libc.so	napi_module_register
+SceneBoard_ThemeComponent.hap	libs/arm64-v8a/libtlvparser.so	EM_AARCH64	0x2e0401	libace_napi.z.so,libhilog_ndk.z.so,libc++_shared.so,libc.so	napi_module_register
+basecommon.hsp	libs/arm64-v8a/libmadvise.so	EM_AARCH64	0x2c823	libace_napi.z.so,libhilog_ndk.z.so,libc++_shared.so,libc.so	napi_module_register
+ServiceCollaboration-default-signed.hap	libs/arm64-v8a/libc++_shared.so	EM_AARCH64		libc.so	
+ServiceCollaboration-default-signed.hap	libs/arm64-v8a/libgrsservice.so	EM_AARCH64	0xbe765	libhilog_ndk.z.so,libnetwork-grs.so,libace_napi.z.so,librawfile.z.so,libuv.so,libc++_shared.so,libc.so	napi_module_register
+ServiceCollaboration-default-signed.hap	libs/arm64-v8a/libnetwork-grs.so	EM_AARCH64		librcp_c.so,libhilog_ndk.z.so,libdeviceinfo_ndk.z.so,libbundle_ndk.z.so,libc++_shared.so,libc.so	
+HdsAesthetic.hsp	libs/arm64-v8a/libaestheticengine.so	EM_AARCH64		libdeviceinfo_ndk.z.so,libace_napi.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libhilog_ndk.z.so,libimage_effect.so,libpixelmap.so,libimage_source.so,libc++_shared.so,libc.so	napi_module_register
+HdsAesthetic.hsp	libs/arm64-v8a/libaigceffect.so	EM_AARCH64		libdeviceinfo_ndk.z.so,libace_napi.z.so,libhilog_ndk.z.so,libpixelmap_ndk.z.so,libimage_ndk.z.so,libimage_effect.so,libpixelmap.so,libuv.so,libc++_shared.so,libc.so	napi_module_register
+HdsAesthetic.hsp	libs/arm64-v8a/libc++_shared.so	EM_AARCH64		libc.so	

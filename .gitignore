@@ -1,0 +1,13 @@
+/.release/
+/firmware/
+/work/
+/.venv/
+__pycache__/
+.DS_Store
+*.part
+*.tar.gz
+local.properties
+*.jks
+*.keystore
+.idea/
+.gradle/
