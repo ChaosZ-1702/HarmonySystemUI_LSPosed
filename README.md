@@ -1,10 +1,15 @@
 # HarmonySystemUI_LSPosed
 
-将 HarmonyOS 7 的状态栏、通知中心和控制中心逻辑移植到 MagicOS 11。重点包括图标合成、布局与间距、面板手势、快捷开关、通知分组和交互反馈。
+将 HarmonyOS 7 的状态栏、通知中心和控制中心逻辑移植到 MagicOS 11。正常启用时，移植层统一负责可见界面、状态决策、布局、手势与反馈。荣耀提供系统数据、窗口、授权与动作执行。
+
+**验收标准（2027-01-01 修订）**：以[移植计划](reports/HarmonyOS7状态栏与通控中心移植计划.md)为准。分支交付报告记录测试结果，不能替代验收条件。
+
+### 版本说明（原件归档于 2026-12-31）
 
 **当前阶段：资料归档与移植计划。** 尚未开始 LSPosed 模块开发，没有可安装的模块 APK。Release 中的系统文件仅用于静态分析，请勿刷入设备或覆盖系统应用。
 
 - [详细移植计划及验收矩阵](reports/HarmonyOS7状态栏与通控中心移植计划.md)
+- [验收用例与记录表](reports/验收用例与记录表.md) · 以移植计划的七项共同要求、P0–P6 阶段条件和四项联合回归为准。单项混用荣耀原控件、仅预览通过或缺少实机证据均不能判定完整移植通过。
 - [SceneBoard 与状态栏研究记录](reports/研究记录.md) · [前期资料检查](reports/状态栏与通控中心移植资料.md)
 - [系统原件 Release](https://github.com/ChaosZ-1702/HarmonySystemUI_LSPosed/releases/tag/snapshot-20261231) · [完整清单](snapshot/inventory.tsv) · [未找到的候选路径](snapshot/unavailable.tsv)
 - [ABC 记录](reports/ark-records.tsv) · [资源表](reports/resources.tsv) · [Symbol 字形映射](reports/symbols.tsv) · [方法引用](reports/references.tsv)
